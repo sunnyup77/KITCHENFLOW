@@ -1,0 +1,22 @@
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+key.properties
+*.p12
+*.pem
+*.local.json
+*.postman_environment.local.json
+# Flutter and IDE
+.dart_tool/
+.flutter-plugins*
+.packages
+build/
+coverage/
+android/local.properties
+.idea/
+.vscode/
+*.iml
+.DS_Store

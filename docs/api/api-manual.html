@@ -1,0 +1,241 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>FoodSetu Lite API reference</title><style>body{font:16px system-ui;margin:3rem auto;max-width:70ch;padding:1rem;color:#14263d} pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f7fa;padding:1rem} section{border-top:1px solid #aaa}@media print{body{margin:0;padding:0}h2,h3{break-after:avoid}}</style><h1>FoodSetu Lite API reference</h1><p>Shinrai Systems &middot; API v1 &middot; https://foodsetu-api.shinraisystems.com/api/v1</p><section><h2>Register staff</h2><p><code>POST https://foodsetu-api.shinraisystems.com/api/v1/register</code></p><p>Create a staff account using an invitation for the selected role. A mobile number can be registered only once. Registration does not issue a token.</p><p>Roles: ORDER_TAKER, CHEF</p><div><code>Accept: application/json</code></div><div><code>Content-Type: application/json</code></div><p>name (body, string, required): 1-100 bytes after trimming.</p><p>mobile (body, string, required): Ten digits beginning with 6-9. Send as a string.</p><p>password (body, string, required): 8-72 bytes, no NUL.</p><p>role (body, string, required): Use the invitation issued for the selected role.</p><p>invite_code (body, string, required): Private role-specific code, 1-100 bytes after trimming.</p><h3>Request example</h3><pre>{
+    &quot;name&quot;: &quot;Demo Staff&quot;,
+    &quot;mobile&quot;: &quot;9000000001&quot;,
+    &quot;password&quot;: &quot;ExampleOnly123!&quot;,
+    &quot;role&quot;: &quot;ORDER_TAKER&quot;,
+    &quot;invite_code&quot;: &quot;&lt;private role code&gt;&quot;
+}</pre><h3>HTTP 201</h3><pre>{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Staff registered&quot;,
+    &quot;data&quot;: {
+        &quot;id&quot;: 1,
+        &quot;name&quot;: &quot;Demo Staff&quot;,
+        &quot;mobile&quot;: &quot;9000000001&quot;,
+        &quot;role&quot;: &quot;ORDER_TAKER&quot;
+    },
+    &quot;error_code&quot;: null
+}</pre><p>Errors: 400, 403, 409, 413, 422, 429, 500. HTTP 403 also applies when HTTPS is required.</p><p>Keep role invitations private and log in after registration.</p></section><section><h2>Log in</h2><p><code>POST https://foodsetu-api.shinraisystems.com/api/v1/login</code></p><p>Exchange staff credentials for a bearer token. Tokens expire after 43200 seconds (12 hours). Login and register share 12 attempts per IP per minute.</p><p>Roles: ORDER_TAKER, CHEF</p><div><code>Accept: application/json</code></div><div><code>Content-Type: application/json</code></div><p>mobile (body, string, required): Ten digits beginning with 6-9. Send as a string.</p><p>password (body, string, required): 8-72 bytes, no NUL.</p><h3>Request example</h3><pre>{
+    &quot;mobile&quot;: &quot;9000000001&quot;,
+    &quot;password&quot;: &quot;ExampleOnly123!&quot;
+}</pre><h3>HTTP 200</h3><pre>{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Login successful&quot;,
+    &quot;data&quot;: {
+        &quot;token&quot;: &quot;&lt;64 lowercase hex characters&gt;&quot;,
+        &quot;expires_in&quot;: 43200,
+        &quot;user&quot;: {
+            &quot;id&quot;: 1,
+            &quot;name&quot;: &quot;Demo Staff&quot;,
+            &quot;mobile&quot;: &quot;9000000001&quot;,
+            &quot;role&quot;: &quot;ORDER_TAKER&quot;,
+            &quot;created_at&quot;: &quot;2026-12-09T00:00:00Z&quot;
+        }
+    },
+    &quot;error_code&quot;: null
+}</pre><p>Errors: 400, 401, 413, 422, 429, 500. HTTP 403 also applies when HTTPS is required.</p><p>Use secure storage on Android and send the bearer token on authenticated requests.</p></section><section><h2>Log out</h2><p><code>POST https://foodsetu-api.shinraisystems.com/api/v1/logout</code></p><p>Revoke the bearer token used for this request. Only the presented token is revoked.</p><p>Roles: ORDER_TAKER, CHEF</p><div><code>Accept: application/json</code></div><div><code>Authorization: Bearer YOUR_ACCESS_TOKEN</code></div><h3>HTTP 200</h3><pre>{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Logged out&quot;,
+    &quot;data&quot;: null,
+    &quot;error_code&quot;: null
+}</pre><p>Errors: 401, 500. HTTP 403 also applies when HTTPS is required.</p><p>Clear the local staff session after success or 401.</p></section><section><h2>Get current staff member</h2><p><code>GET https://foodsetu-api.shinraisystems.com/api/v1/me</code></p><p>Read the staff identity and role associated with the token. Returns id, name, mobile and role.</p><p>Roles: ORDER_TAKER, CHEF</p><div><code>Accept: application/json</code></div><div><code>Authorization: Bearer YOUR_ACCESS_TOKEN</code></div><h3>HTTP 200</h3><pre>{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Current staff&quot;,
+    &quot;data&quot;: {
+        &quot;id&quot;: 1,
+        &quot;name&quot;: &quot;Demo Staff&quot;,
+        &quot;mobile&quot;: &quot;9000000001&quot;,
+        &quot;role&quot;: &quot;ORDER_TAKER&quot;
+    },
+    &quot;error_code&quot;: null
+}</pre><p>Errors: 401, 500. HTTP 403 also applies when HTTPS is required.</p><p>Call on app restart to restore the appropriate staff screen.</p></section><section><h2>List menu</h2><p><code>GET https://foodsetu-api.shinraisystems.com/api/v1/menu</code></p><p>Retrieve the menu ordered by ID, including inactive items. Only order takers can see the menu and prices.</p><p>Roles: ORDER_TAKER</p><div><code>Accept: application/json</code></div><div><code>Authorization: Bearer YOUR_ACCESS_TOKEN</code></div><h3>HTTP 200</h3><pre>{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Menu&quot;,
+    &quot;data&quot;: [
+        {
+            &quot;id&quot;: 1,
+            &quot;name&quot;: &quot;Vadapav&quot;,
+            &quot;price_paise&quot;: 2500,
+            &quot;active&quot;: 1,
+            &quot;created_at&quot;: &quot;2026-12-09T00:00:00Z&quot;
+        }
+    ],
+    &quot;error_code&quot;: null
+}</pre><p>Errors: 401, 403, 500. HTTP 403 also applies when HTTPS is required.</p><p>Use all rows for management, and active rows for selection.</p></section><section><h2>Add menu item</h2><p><code>POST https://foodsetu-api.shinraisystems.com/api/v1/menu</code></p><p>Create an active item at an integer paise price. New menu items start with active=1.</p><p>Roles: ORDER_TAKER</p><div><code>Accept: application/json</code></div><div><code>Content-Type: application/json</code></div><div><code>Authorization: Bearer YOUR_ACCESS_TOKEN</code></div><p>name (body, string, required): 1-100 bytes after trimming.</p><p>price_paise (body, integer, required): From 0 to 10000000, inclusive.</p><h3>Request example</h3><pre>{
+    &quot;name&quot;: &quot;Sandwich&quot;,
+    &quot;price_paise&quot;: 6000
+}</pre><h3>HTTP 201</h3><pre>{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Menu item created&quot;,
+    &quot;data&quot;: {
+        &quot;id&quot;: 5,
+        &quot;name&quot;: &quot;Sandwich&quot;,
+        &quot;price_paise&quot;: 6000,
+        &quot;active&quot;: 1,
+        &quot;created_at&quot;: &quot;2026-12-09T00:00:00Z&quot;
+    },
+    &quot;error_code&quot;: null
+}</pre><p>Errors: 400, 401, 403, 413, 422, 500. HTTP 403 also applies when HTTPS is required.</p><p>Use the returned ID for orders or edits.</p></section><section><h2>Edit menu item</h2><p><code>PATCH https://foodsetu-api.shinraisystems.com/api/v1/menu/{id}</code></p><p>Update a menu item name, price, active status or any combination. Send at least one supported field. Existing orders retain their price and name snapshots.</p><p>Roles: ORDER_TAKER</p><div><code>Accept: application/json</code></div><div><code>Content-Type: application/json</code></div><div><code>Authorization: Bearer YOUR_ACCESS_TOKEN</code></div><p>id (path, integer, required): From 1 to 4294967295, inclusive.</p><p>name (body, string, optional): When present, 1-100 bytes after trimming.</p><p>price_paise (body, integer, optional): From 0 to 10000000, inclusive.</p><p>active (body, integer, optional): 0 = inactive, 1 = active. An omitted value stays unchanged.</p><h3>Request example</h3><pre>{
+    &quot;price_paise&quot;: 6500,
+    &quot;active&quot;: 1
+}</pre><h3>HTTP 200</h3><pre>{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Menu item updated&quot;,
+    &quot;data&quot;: {
+        &quot;id&quot;: 5,
+        &quot;name&quot;: &quot;Sandwich&quot;,
+        &quot;price_paise&quot;: 6500,
+        &quot;active&quot;: 1,
+        &quot;created_at&quot;: &quot;2026-12-09T00:00:00Z&quot;
+    },
+    &quot;error_code&quot;: null
+}</pre><p>Errors: 400, 401, 403, 404, 413, 422, 500. HTTP 403 also applies when HTTPS is required.</p><p>Replace the displayed menu row with the returned record.</p></section><section><h2>Place order</h2><p><code>POST https://foodsetu-api.shinraisystems.com/api/v1/orders</code></p><p>Create an order with a server-calculated total and item snapshots. A new order starts at NEW, revision 1. Total cannot exceed 100000000 paise. An identical retry returns 200 with the existing order, including its current status.</p><p>Roles: ORDER_TAKER</p><div><code>Accept: application/json</code></div><div><code>Content-Type: application/json</code></div><div><code>Authorization: Bearer YOUR_ACCESS_TOKEN</code></div><p>client_order_id (body, string, required): Hyphenated UUID. Keep the same UUID and normalized payload to retry.</p><p>items (body, array, required): 1-50 order item objects. Each menu item must be active.</p><p>notes (body, string, optional): Up to 500 bytes after trimming. Default: &quot;&quot;</p><p>menu_item_id (fields, integer, required): From 1 to 9223372036854775807, inclusive.</p><p>quantity (fields, integer, required): From 1 to 99, inclusive.</p><p>notes (fields, string, optional): Up to 250 bytes after trimming. Default: &quot;&quot;</p><h3>Request example</h3><pre>{
+    &quot;client_order_id&quot;: &quot;8c0f2084-a087-4d57-a1db-e145c82e1d7b&quot;,
+    &quot;items&quot;: [
+        {
+            &quot;menu_item_id&quot;: 1,
+            &quot;quantity&quot;: 2,
+            &quot;notes&quot;: &quot;Less spicy&quot;
+        },
+        {
+            &quot;menu_item_id&quot;: 3,
+            &quot;quantity&quot;: 1
+        }
+    ],
+    &quot;notes&quot;: &quot;Takeaway&quot;
+}</pre><h3>HTTP 201</h3><pre>{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Order placed&quot;,
+    &quot;data&quot;: {
+        &quot;id&quot;: 1,
+        &quot;client_order_id&quot;: &quot;8c0f2084-a087-4d57-a1db-e145c82e1d7b&quot;,
+        &quot;created_by&quot;: 1,
+        &quot;status&quot;: &quot;NEW&quot;,
+        &quot;total_paise&quot;: 6000,
+        &quot;notes&quot;: &quot;Takeaway&quot;,
+        &quot;revision&quot;: 1,
+        &quot;created_at&quot;: &quot;2026-12-09T00:00:00Z&quot;,
+        &quot;updated_at&quot;: &quot;2026-12-09T00:00:00Z&quot;,
+        &quot;status_note&quot;: &quot;&quot;,
+        &quot;items&quot;: [
+            {
+                &quot;menu_item_id&quot;: 1,
+                &quot;name&quot;: &quot;Vadapav&quot;,
+                &quot;price_paise&quot;: 2500,
+                &quot;quantity&quot;: 2,
+                &quot;notes&quot;: &quot;Less spicy&quot;
+            },
+            {
+                &quot;menu_item_id&quot;: 3,
+                &quot;name&quot;: &quot;Tea&quot;,
+                &quot;price_paise&quot;: 1000,
+                &quot;quantity&quot;: 1,
+                &quot;notes&quot;: &quot;&quot;
+            }
+        ]
+    },
+    &quot;error_code&quot;: null
+}</pre><h3>HTTP 200</h3><pre>{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Existing order&quot;,
+    &quot;data&quot;: {
+        &quot;id&quot;: 1,
+        &quot;client_order_id&quot;: &quot;8c0f2084-a087-4d57-a1db-e145c82e1d7b&quot;,
+        &quot;created_by&quot;: 1,
+        &quot;status&quot;: &quot;NEW&quot;,
+        &quot;total_paise&quot;: 6000,
+        &quot;notes&quot;: &quot;Takeaway&quot;,
+        &quot;revision&quot;: 1,
+        &quot;created_at&quot;: &quot;2026-12-09T00:00:00Z&quot;,
+        &quot;updated_at&quot;: &quot;2026-12-09T00:00:00Z&quot;,
+        &quot;status_note&quot;: &quot;&quot;,
+        &quot;items&quot;: [
+            {
+                &quot;menu_item_id&quot;: 1,
+                &quot;name&quot;: &quot;Vadapav&quot;,
+                &quot;price_paise&quot;: 2500,
+                &quot;quantity&quot;: 2,
+                &quot;notes&quot;: &quot;Less spicy&quot;
+            },
+            {
+                &quot;menu_item_id&quot;: 3,
+                &quot;name&quot;: &quot;Tea&quot;,
+                &quot;price_paise&quot;: 1000,
+                &quot;quantity&quot;: 1,
+                &quot;notes&quot;: &quot;&quot;
+            }
+        ]
+    },
+    &quot;error_code&quot;: null
+}</pre><p>Errors: 400, 401, 403, 409, 413, 422, 500. HTTP 403 also applies when HTTPS is required.</p><p>Persist the UUID and payload until the request outcome is known.</p></section><section><h2>List orders</h2><p><code>GET https://foodsetu-api.shinraisystems.com/api/v1/orders</code></p><p>List orders with status filtering and pagination, newest first. Chef results omit creator, UUID, total and item prices.</p><p>Roles: ORDER_TAKER, CHEF</p><div><code>Accept: application/json</code></div><div><code>Authorization: Bearer YOUR_ACCESS_TOKEN</code></div><p>status (query, string, optional): ACTIVE includes NEW, PREPARING and READY. ALL includes every status. Default: &quot;ACTIVE&quot;</p><p>page (query, integer, optional): From 1 to 100000. Results contain up to 50 orders. Default: 1</p><h3>HTTP 200</h3><pre>{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Orders&quot;,
+    &quot;data&quot;: {
+        &quot;orders&quot;: [
+            {
+                &quot;id&quot;: 1,
+                &quot;status&quot;: &quot;NEW&quot;,
+                &quot;notes&quot;: &quot;Takeaway&quot;,
+                &quot;revision&quot;: 1,
+                &quot;created_at&quot;: &quot;2026-12-09T00:00:00Z&quot;,
+                &quot;updated_at&quot;: &quot;2026-12-09T00:00:00Z&quot;,
+                &quot;status_note&quot;: &quot;&quot;,
+                &quot;items&quot;: [
+                    {
+                        &quot;menu_item_id&quot;: 1,
+                        &quot;name&quot;: &quot;Vadapav&quot;,
+                        &quot;quantity&quot;: 2,
+                        &quot;notes&quot;: &quot;Less spicy&quot;
+                    }
+                ]
+            }
+        ],
+        &quot;page&quot;: 1,
+        &quot;has_more&quot;: false
+    },
+    &quot;error_code&quot;: null
+}</pre><p>Errors: 401, 422, 500. HTTP 403 also applies when HTTPS is required.</p><p>Poll roughly every three seconds while visible, with one request in flight. Use has_more to page.</p></section><section><h2>Get order details</h2><p><code>GET https://foodsetu-api.shinraisystems.com/api/v1/orders/{id}</code></p><p>Read one order, including its items, notes, state and revision. Chef results omit creator, UUID, total and item prices.</p><p>Roles: ORDER_TAKER, CHEF</p><div><code>Accept: application/json</code></div><div><code>Authorization: Bearer YOUR_ACCESS_TOKEN</code></div><p>id (path, integer, required): From 1 to 4294967295, inclusive.</p><h3>HTTP 200</h3><pre>{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Order&quot;,
+    &quot;data&quot;: {
+        &quot;id&quot;: 1,
+        &quot;status&quot;: &quot;NEW&quot;,
+        &quot;notes&quot;: &quot;Takeaway&quot;,
+        &quot;revision&quot;: 1,
+        &quot;created_at&quot;: &quot;2026-12-09T00:00:00Z&quot;,
+        &quot;updated_at&quot;: &quot;2026-12-09T00:00:00Z&quot;,
+        &quot;status_note&quot;: &quot;&quot;,
+        &quot;items&quot;: [
+            {
+                &quot;menu_item_id&quot;: 1,
+                &quot;name&quot;: &quot;Vadapav&quot;,
+                &quot;quantity&quot;: 2,
+                &quot;notes&quot;: &quot;Less spicy&quot;
+            }
+        ]
+    },
+    &quot;error_code&quot;: null
+}</pre><p>Errors: 401, 404, 500. HTTP 403 also applies when HTTPS is required.</p><p>Refetch after a stale revision or on entering the details screen.</p></section><section><h2>Update order status</h2><p><code>PATCH https://foodsetu-api.shinraisystems.com/api/v1/orders/{id}/status</code></p><p>Move an order through the kitchen workflow using the current revision. CHEF: NEW to PREPARING or REJECTED, PREPARING to READY. ORDER_TAKER: NEW to CANCELLED, READY to COMPLETED. A valid transition increments revision. Terminal states have no transitions.</p><p>Roles: ORDER_TAKER, CHEF</p><div><code>Accept: application/json</code></div><div><code>Content-Type: application/json</code></div><div><code>Authorization: Bearer YOUR_ACCESS_TOKEN</code></div><p>id (path, integer, required): From 1 to 4294967295, inclusive.</p><p>status (body, string, required): Destination must be allowed for the current status and staff role.</p><p>revision (body, integer, required): Current revision, at least 1. Send the revision returned by the last read.</p><p>note (body, string, optional): Up to 250 bytes. Required and non-blank for REJECTED or CANCELLED. Default: &quot;&quot;</p><h3>Request example</h3><pre>{
+    &quot;status&quot;: &quot;PREPARING&quot;,
+    &quot;revision&quot;: 1
+}</pre><h3>HTTP 200</h3><pre>{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Order status updated&quot;,
+    &quot;data&quot;: {
+        &quot;id&quot;: 1,
+        &quot;status&quot;: &quot;PREPARING&quot;,
+        &quot;notes&quot;: &quot;Takeaway&quot;,
+        &quot;revision&quot;: 2,
+        &quot;created_at&quot;: &quot;2026-12-09T00:00:00Z&quot;,
+        &quot;updated_at&quot;: &quot;2026-12-09T00:00:05Z&quot;,
+        &quot;status_note&quot;: &quot;&quot;,
+        &quot;items&quot;: [
+            {
+                &quot;menu_item_id&quot;: 1,
+                &quot;name&quot;: &quot;Vadapav&quot;,
+                &quot;quantity&quot;: 2,
+                &quot;notes&quot;: &quot;Less spicy&quot;
+            }
+        ]
+    },
+    &quot;error_code&quot;: null
+}</pre><p>Errors: 400, 401, 403, 404, 409, 413, 422, 500. HTTP 403 also applies when HTTPS is required.</p><p>On 409 refetch and show the current state before offering another action. Supply a reason for rejection or cancellation. Chef responses are redacted.</p></section></html>

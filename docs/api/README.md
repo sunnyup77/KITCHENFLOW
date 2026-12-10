@@ -1,0 +1,2 @@
+# API sources
+Supplied API.md, OpenAPI JSON/YAML, HTML manual and Postman collection are original references. Environment template clears all values except base URL; fill locally, never commit populated environment. Examples in originals are illustrative, not credentials. Do not execute collection against hosted service without authorization. Use HTTPS hosted endpoint; local HTTP examples are development-only and require explicit safe configuration. If sources conflict, ask backend owner. Company permission required before sharing.
