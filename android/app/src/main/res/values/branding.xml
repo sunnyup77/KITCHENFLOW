@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">KitchenFlow</string>
+    <color name="kitchenflow_launcher_background">#F97316</color>
+    <color name="kitchenflow_launch_surface">#FCF7EF</color>
+</resources>

@@ -1,8 +1,18 @@
 # Project progress
 
-**Completed phase** — Phase 00, Requirements and Documentation.
+**Latest completed phase** — Phase 01, Project Initialization.
 
-**Current work** — The owner approved the web prototype. Native Android toolchain setup targets a physical phone over USB. Adding Android project files requires separate approval.
+**Next phase** — Phase 02, Core Application Foundation, awaits separate owner authorization.
+
+## 2026-12-11 Phase 01 closure checkpoint
+
+- The owner manually verified native KitchenFlow on the Motorola Edge 50 Fusion over wireless ADB, accepted the implementation and verification results, and approved Phase 01 closure and a local Git checkpoint. See D21 in the [decision log](11_DECISION_LOG.md).
+- Added the Kotlin Android host, Gradle configuration, launcher resources, and native splash derived from the approved artwork. KitchenFlow `0.1.0+1` uses the temporary ID `com.example.kitchenflow`, minimum API 24, and compile and target API 36.
+- Verified the Flutter Android toolchain and SDK licenses with `flutter doctor -v`. Dart formatting and Flutter analysis passed, all six widget tests passed, and the isolated web build succeeded. The existing loopback and Wi-Fi previews both returned HTTP 200.
+- At closure, reran Dart formatting, Flutter analysis, and all six widget tests successfully. Flutter added `android/**` to the analyzer exclusions alongside the existing platform and build exclusions.
+- Built the ARM64 debug APK and checked its manifest, version, and SDK levels. Installed with `flutter run` over wireless ADB on a Motorola Edge 50 Fusion running Android 16 (API 36). Confirmed foreground launch, welcome screen rendering, and hot reload. USB remains preferred for ongoing development.
+- On the phone, verified credential-free entry to both demo roles, Orders and History navigation, theme switching, logout, and explicit selection of either registration role. The first debug launch logged skipped frames. Startup profiling remains part of Phase 14.
+- Preserved the shared Dart app, web files, dependency manifest and lockfile, approved artwork, Master Prompt, original API references, and production roadmap. Physical Android testing covered API 36. API 24 device coverage, production identity and branding, and release signing remain open.
 
 ## 2026-12-11 approved web prototype checkpoint
 
@@ -34,7 +44,7 @@ Documentation checks passed for the approved change scope, relative links, origi
 
 ## Open gates
 
-- Await separate approval to add Android project files and to implement full Order Taker and Chef workflows.
+- Await separate authorization for Phase 02. Full Order Taker and Chef workflows remain gated.
 - See [known issues](12_KNOWN_ISSUES.md) for company authorization, platform readiness, application identity, production assets, backend and staging dependencies, table rules, retention policy, palette, and release decisions.
 
 Update future checkpoints with the date, task, changed files, checks and actual results, blockers, next authorized action, and commit ID if authorized.

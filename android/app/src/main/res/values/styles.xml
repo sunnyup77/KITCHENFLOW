@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="KitchenFlowWindowTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowBackground">@color/kitchenflow_launch_surface</item>
+    </style>
+    <style name="LaunchTheme" parent="@style/KitchenFlowWindowTheme">
+        <item name="android:windowBackground">@drawable/launch_background</item>
+    </style>
+    <style name="NormalTheme" parent="@style/KitchenFlowWindowTheme" />
+</resources>

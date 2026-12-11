@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="LaunchTheme" parent="@style/KitchenFlowWindowTheme">
+        <item name="android:windowSplashScreenBackground">@color/kitchenflow_launch_surface</item>
+    </style>
+</resources>

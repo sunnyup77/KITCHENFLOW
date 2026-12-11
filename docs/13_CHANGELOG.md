@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 01 completed — 2026-12-11
+
+- Added native Android support with Kotlin, the temporary application ID `com.example.kitchenflow`, minimum API 24, and compile and target API 36. Added a branded launcher icon and splash.
+- Passed Dart formatting, Flutter analysis, six widget tests, the web build, and the ARM64 Android debug build. Verified install, launch, welcome rendering, and hot reload on the Motorola Edge 50 Fusion over wireless ADB.
+- The owner manually verified the native app and approved Phase 01 closure and a local Git checkpoint. The approved web prototype and its mock behavior remain intact. Open production dependencies carry forward, and Phase 02 awaits separate authorization.
+
 ## Web prototype milestone 02 — 2026-12-11
 
 - Added reusable light and dark styling while preserving the approved welcome layout, branding, and tagline.
