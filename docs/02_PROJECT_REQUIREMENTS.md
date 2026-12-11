@@ -2,9 +2,15 @@
 
 KitchenFlow is an internal restaurant order-taking and kitchen management app backed by the existing one-shop FoodSetu REST API. The approved name, K/fork logo, and tagline “Smart Orders. Smooth Kitchens.” define the brand. Multiple order takers and chefs can work simultaneously. The text-based menu represents food sold by the restaurant, including starters, soups, gravies, dal, rice, breads, beverages, and other dishes.
 
+## Development prototype
+
+The owner approved this sequence: Flutter Web first, working prototype, user feedback, improvements, native Android, then production release. The initial web milestone is a welcome screen for review. Later prototype workflows require separate approval and use mock data. Keep shared Flutter code portable to Android.
+
+Prototype checks cover interaction and design feedback. Android readiness, integration, security, and release acceptance remain governed by the [production roadmap](07_DEVELOPMENT_ROADMAP.md) and the [Master Prompt](01_MASTER_PROMPT.md).
+
 ## Approved product requirements
 
-- Android first, English with localization-ready architecture, and light and dark themes. Support responsive layouts, including mobile and tablet chef workflows.
+- Android is the first native production target. Use English with localization-ready architecture and support light and dark themes. Support responsive layouts, including mobile and tablet chef workflows.
 - Order takers manage the menu, create orders with individual item notes and overall notes, preserve account-specific cart drafts, and use a full operational dashboard. Show accurate counts when available and explicitly label partial counts.
 - The intended product behavior is restaurant-wide access for authenticated `ORDER_TAKER` users. They should be able to view active orders, details, and history across staff accounts, cancel any `NEW` order with a valid reason and current revision, complete any `READY` order with its current revision, and continue serving orders started by another staff member. Confirm actual authorization with the backend developer before implementing staff order access and verify it in authorized staging before acceptance.
 - Chefs receive orders, see quantities and notes, start or reject `NEW` orders with a reason required for rejection, and mark `PREPARING` orders `READY`. Chef views exclude prices, totals, creator IDs, and client order UUIDs.

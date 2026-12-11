@@ -1,0 +1,9 @@
+{
+  "name": "KitchenFlow",
+  "short_name": "KitchenFlow",
+  "description": "Smart Orders. Smooth Kitchens.",
+  "start_url": ".",
+  "display": "browser",
+  "background_color": "#FCF7EF",
+  "theme_color": "#FCF7EF"
+}

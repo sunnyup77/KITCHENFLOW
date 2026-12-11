@@ -1,5 +1,17 @@
 # Changelog
 
+## Web prototype milestone 02 — 2026-12-11
+
+- Added reusable light and dark styling while preserving the approved welcome layout, branding, and tagline.
+- Added simulated sign-in and registration, credential-free role selection, role-specific placeholder destinations, and logout.
+- Passed formatting, analysis, five widget tests, the web build, and Chrome checks across three viewport sizes. The next milestone awaits owner feedback.
+
+## Phase 01 web prototype initialization — 2026-12-11
+
+- Initialized KitchenFlow `0.1.0+1` as a Flutter Web prototype and added a responsive welcome screen using the approved artwork and a temporary Material 3 light theme.
+- Verified formatting, analysis, the welcome-screen smoke test, the web build, and Chrome rendering at desktop and phone widths.
+- Paused native Android setup and kept the 16-phase production roadmap in effect. The next prototype milestone awaits owner feedback.
+
 ## Phase 00 completed — 2026-12-11
 
 - The owner accepted the consolidated development baseline and explicitly approved Phase 00 closure and a local documentation checkpoint.

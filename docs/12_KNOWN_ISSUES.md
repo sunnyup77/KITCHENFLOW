@@ -3,7 +3,7 @@
 | Open issue | Affected phase and completion gate |
 |---|---|
 | Company authorization for repository contents | Carried forward from Phase 00. Obtain explicit company authorization for storage and public sharing of FoodSetu materials, hosted service details, and branding. Keep materials private pending authorization. |
-| Android SDK, JDK, ADB, emulator, and device readiness | Phase 01. Verify the local Android toolchain, device or emulator, and baseline run. Flutter and Dart were found during the read-only assessment. |
+| Android SDK, JDK, ADB, and device readiness | Native Android initialization gate. JDK 21 and Android command-line tools are installed. The owner approved physical-device testing over USB. Verify the required SDK packages, an authorized phone, and a baseline run before native acceptance. |
 | Minimum Android version and representative devices | Phase 01 initialization decisions and Phases 12–14 device verification. Obtain owner approval for supported Android minimum and representative phones/tablets. |
 | Package ID | Phase 01 initialization. Obtain owner approval before finalizing the application identity. |
 | Production branding assets | Phase 01. Prepare and verify transparent mark, wordmark, splash, and adaptive launcher assets from the approved artwork. |
