@@ -1,12 +1,21 @@
 # Architecture
 
-The approved stack is Flutter, Dart, Material 3, Riverpod, Dio, go_router, and platform secure storage. Evaluate exact compatible versions during Phase 01. Consider `flutter_secure_storage` for platform secure storage, ordinary preferences only for non-sensitive settings, and a UUID dependency only if justified. Review compatibility before adding any dependency.
+The approved stack is Flutter, Dart, Material 3, Riverpod, Dio, go_router, and platform secure storage. Phase 02 resolves `flutter_riverpod` 3.5.0, `dio` 5.11.1, and `go_router` 18.2.0 alongside `material_ui` 1.13.0. Native encrypted storage and its Android backup policy belong to Phase 04. Review compatibility before adding dependencies.
 
 ## Shared services and feature state
 
 Use feature-first layers from UI to notifier/provider, repository, feature API service, shared API client, and backend. Centralize configuration, endpoints, route guards, auth interception, storage, typed errors, theme, notification feedback, and sanitized logging. Attach tokens only to approved hosts. Widgets render typed state and invoke defined actions. Use one session owner and one source of order state per authenticated account, with separate staff and chef projections. In-session order state for staff can represent orders across creators only within verified backend authorization. Use immutable state, selective subscriptions, request cancellation, session-generation guards, revision checks, and lifecycle disposal.
 
-The proposed structure remains `lib/app/router`, core config, network, auth, storage, errors, theme and notifications, shared widgets and validators, and feature modules for authentication, staff, menu, orders, kitchen, and profile as needed. Use `test/` and `integration_test/` when development is authorized. Keep project docs outside app bundles.
+Phase 02 keeps the root provider scope, preview routing, and preview state in `lib/app/`. The router owns the existing five preview routes and recovery for unknown routes or a missing demo role. Separate providers own theme mode and the in-memory demo role. Form input, focus, password visibility, and workspace tabs stay local. Keep navigation and state wiring separate from visual composition so future redesigns can replace screens, colors, typography, or layouts independently of networking and storage. Existing Material themes and visual components stay in `lib/design/`.
+
+## Phase 02 API and session foundation
+
+- `lib/core/config/` validates the approved HTTPS origin and API prefix and owns the 10-second connection and 30-second receive defaults. `lib/core/network/` represents the 11 original operations, their headers and path/query constraints, and validates the envelope before a feature decoder receives the data. Build feature services and repositories when their approved features need them.
+- A lazy Dio client uses its request interceptor to recheck destinations and apply bearer credentials only to current protected requests. Redirects and automatic retries are disabled. Normal app configuration stops every request before transport. Only isolated tests can inject an adapter. No production HTTP client, fake operational fallback, or health check is configured.
+- `lib/core/errors/` maps documented API responses and Dio failures to typed, actionable failures. `lib/core/logging/` reports safe operation names, status codes, and known error codes without retaining raw server messages, bodies, tokens, or personal data.
+- The OpenAPI contract and HTML manual enumerate common failures such as `403 HTTPS_REQUIRED` and `500 SERVER_ERROR` that the shorter endpoint summaries in `API.md` omit in places. The shared mapper handles those documented failures.
+- `lib/core/session/` owns verification status, account identity, request generations, expiry, cancellation, a storage interface, and connectivity states. Each session change invalidates protected work from the previous generation. Serialized credential cleanup cannot overwrite a newer session. The application has no storage adapter in Phase 02. The unit tests inject an in-memory store.
+- A restored token is a verification candidate only. In Phase 04, design the narrow verification path for `/me` before granting access to ordinary protected requests. The API has no refresh endpoint. Phase 05 adds full operational route and role guards. Session deletion is separate from future account-bound order recovery.
 
 ## Connectivity and synchronization
 
@@ -22,4 +31,4 @@ Keep drafts and durable recovery records isolated by account. Persist the origin
 
 ## Backend boundaries
 
-Obtain backend developer confirmation for cross-staff reads and mutations before implementing staff order access. Verify using authorized staging before acceptance. Use mocks and local fixtures for development and automated tests until staging is authorized. Keep environment credentials outside source control and require HTTPS in release. Record architecture decisions in the [decision log](11_DECISION_LOG.md).
+Obtain backend developer confirmation for cross-staff reads and mutations before implementing staff order access. Verify using authorized staging before acceptance. Functional operations use FoodSetu, with mocks and fixtures limited to isolated automated tests. Keep live transport disabled until staging is authorized and keep environment credentials outside source control. Authenticated Web access needs separate approval and verification of CORS, browser redirects, credential storage, and exact integer handling. Record architecture decisions in the [decision log](11_DECISION_LOG.md).

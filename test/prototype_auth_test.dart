@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kitchenflow/app/kitchenflow_app.dart';
 import 'package:kitchenflow/app/prototype_session.dart';
@@ -8,7 +9,7 @@ void main() {
   Future<void> openSignIn(WidgetTester tester, Size size) async {
     await tester.binding.setSurfaceSize(size);
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(const KitchenFlowApp());
+    await tester.pumpWidget(const ProviderScope(child: KitchenFlowApp()));
     await tester.pumpAndSettle();
     await press(tester, find.text('Get Started'));
   }

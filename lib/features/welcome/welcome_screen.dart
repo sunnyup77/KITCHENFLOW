@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/prototype_session.dart';
+import '../../app/router/prototype_route.dart';
 import '../../design/brand_panel.dart';
 import '../../design/prototype_theme.dart';
 

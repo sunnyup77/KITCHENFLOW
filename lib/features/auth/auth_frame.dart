@@ -1,22 +1,19 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/prototype_session.dart';
+import '../../app/router/prototype_route.dart';
+import '../../app/theme_mode_provider.dart';
 import '../../design/brand_panel.dart';
 import '../../design/prototype_components.dart';
 import '../../design/prototype_theme.dart';
 
-class AuthFrame extends StatelessWidget {
-  const AuthFrame({
-    super.key,
-    required this.child,
-    required this.onToggleTheme,
-  });
+class AuthFrame extends ConsumerWidget {
+  const AuthFrame({super.key, required this.child});
 
   final Widget child;
-  final VoidCallback onToggleTheme;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     return Scaffold(
       body: SafeArea(
@@ -44,13 +41,8 @@ class AuthFrame extends StatelessWidget {
                           IconButton(
                             tooltip: 'Back',
                             icon: const Icon(Icons.arrow_back),
-                            onPressed: () {
-                              if (Navigator.of(context).canPop()) {
-                                Navigator.of(context).pop();
-                              } else {
-                                PrototypeRoute.welcome.replaceStack(context);
-                              }
-                            },
+                            onPressed: () =>
+                                PrototypeRoute.welcome.back(context),
                           ),
                           const SizedBox(width: LayoutTokens.tight),
                           Expanded(
@@ -59,7 +51,10 @@ class AuthFrame extends StatelessWidget {
                               style: theme.textTheme.titleLarge,
                             ),
                           ),
-                          PrototypeThemeToggle(onPressed: onToggleTheme),
+                          PrototypeThemeToggle(
+                            onPressed: () =>
+                                ref.read(themeModeProvider.notifier).toggle(),
+                          ),
                         ],
                       ),
                       const SizedBox(height: LayoutTokens.section),

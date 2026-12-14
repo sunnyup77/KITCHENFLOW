@@ -1,6 +1,9 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/prototype_session.dart';
+import '../../app/router/prototype_route.dart';
+import '../../app/theme_mode_provider.dart';
 import '../../design/prototype_components.dart';
 import '../../design/prototype_theme.dart';
 
@@ -35,17 +38,16 @@ enum _Destination {
   final String detail;
 }
 
-class WorkspaceScreen extends StatefulWidget {
-  const WorkspaceScreen({super.key, required this.role, required this.session});
+class WorkspaceScreen extends ConsumerStatefulWidget {
+  const WorkspaceScreen({super.key, required this.role});
 
   final PrototypeRole role;
-  final PrototypeSession session;
 
   @override
-  State<WorkspaceScreen> createState() => _WorkspaceScreenState();
+  ConsumerState<WorkspaceScreen> createState() => _WorkspaceScreenState();
 }
 
-class _WorkspaceScreenState extends State<WorkspaceScreen> {
+class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
   int _selectedIndex = 0;
 
   List<_Destination> get _destinations => switch (widget.role) {
@@ -65,7 +67,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
   void _select(int index) => setState(() => _selectedIndex = index);
 
   void _signOut() {
-    widget.session.signOut();
+    ref.read(prototypeSessionProvider.notifier).signOut();
     PrototypeRoute.signIn.replaceStack(context);
   }
 
@@ -79,7 +81,9 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
       appBar: AppBar(
         title: const Text('KitchenFlow'),
         actions: [
-          PrototypeThemeToggle(onPressed: widget.session.toggleTheme),
+          PrototypeThemeToggle(
+            onPressed: () => ref.read(themeModeProvider.notifier).toggle(),
+          ),
           IconButton(
             tooltip: 'Log out',
             onPressed: _signOut,

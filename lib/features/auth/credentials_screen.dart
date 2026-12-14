@@ -1,28 +1,25 @@
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/prototype_session.dart';
+import '../../app/router/prototype_route.dart';
 import '../../design/chef_hat_icon.dart';
 import '../../design/prototype_components.dart';
 import '../../design/prototype_theme.dart';
 import '../../design/sliding_segmented_control.dart';
 import 'auth_frame.dart';
 
-class CredentialsScreen extends StatefulWidget {
-  const CredentialsScreen({
-    super.key,
-    required this.session,
-    this.registration = false,
-  });
+class CredentialsScreen extends ConsumerStatefulWidget {
+  const CredentialsScreen({super.key, this.registration = false});
 
-  final PrototypeSession session;
   final bool registration;
 
   @override
-  State<CredentialsScreen> createState() => _CredentialsScreenState();
+  ConsumerState<CredentialsScreen> createState() => _CredentialsScreenState();
 }
 
-class _CredentialsScreenState extends State<CredentialsScreen> {
+class _CredentialsScreenState extends ConsumerState<CredentialsScreen> {
   final _formKey = GlobalKey<FormState>();
   final _password = TextEditingController();
   PrototypeRole? _selectedRole;
@@ -44,8 +41,12 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
 
     // Let the local simulation show the submission state before navigation.
     await Future<void>.delayed(const Duration(milliseconds: 240));
-    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
-    widget.session.enter(role);
+    if (!mounted) return;
+    if (ModalRoute.of(context)?.isCurrent != true) {
+      setState(() => _submitting = false);
+      return;
+    }
+    ref.read(prototypeSessionProvider.notifier).enter(role);
     PrototypeRoute.workspace.replaceStack(context);
   }
 
@@ -56,7 +57,6 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
     final title = registration ? 'Create account' : 'Sign in';
 
     return AuthFrame(
-      onToggleTheme: widget.session.toggleTheme,
       child: _submitting
           ? PrototypeState.loading(
               title: registration ? 'Creating demo session…' : 'Signing in…',
@@ -201,7 +201,7 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
                 const SizedBox(height: LayoutTokens.small),
                 if (registration)
                   TextButton(
-                    onPressed: () => Navigator.of(context).pop(),
+                    onPressed: () => PrototypeRoute.signIn.back(context),
                     child: const Text('Back to sign in'),
                   )
                 else ...[

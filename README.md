@@ -6,9 +6,9 @@ KitchenFlow is one Android-first Flutter application for restaurant order takers
 
 ## Project status
 
-Phase 01 — Project Initialization is complete with owner approval. The prototype runs on Flutter Web and native Android with simulated sign-in and role previews. Native Android uses the temporary application ID `com.example.kitchenflow` and minimum API 24. Phase 02 — Core Application Foundation awaits separate authorization. See [project progress](docs/10_PROJECT_PROGRESS.md) and [known issues](docs/12_KNOWN_ISSUES.md) for verification and remaining approval gates.
+Phase 02 — Core Application Foundation is complete with owner approval. Phase 03 — Design System awaits separate authorization. Android is the production target and Web supports development previews and design verification. The existing screens remain an identified development preview. Live FoodSetu networking stays disabled until staging is authorized. Native Android retains the temporary application ID `com.example.kitchenflow` and minimum API 24. See [project progress](docs/10_PROJECT_PROGRESS.md) and [known issues](docs/12_KNOWN_ISSUES.md) for device verification results and remaining approval gates.
 
-Company authorization is required before storing or sharing FoodSetu API materials and branding through GitHub. Keep the materials private pending authorization. Keep credentials, populated Postman environments, and signing material out of Git. Use mocks and fixtures until a dedicated staging environment and test accounts are authorized.
+Company authorization is required before storing or sharing FoodSetu API materials and branding through GitHub. Keep the materials private pending authorization. Keep credentials, populated Postman environments, and signing material out of Git. Keep API fixtures and test doubles in isolated automated tests. Live integration requires a dedicated, authorized staging environment and test accounts.
 
 ## Start
 

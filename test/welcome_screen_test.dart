@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kitchenflow/app/kitchenflow_app.dart';
 
@@ -10,7 +11,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(375, 680));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    await tester.pumpWidget(const KitchenFlowApp());
+    await tester.pumpWidget(const ProviderScope(child: KitchenFlowApp()));
     await tester.pumpAndSettle();
 
     expect(find.text('KitchenFlow'), findsOneWidget);

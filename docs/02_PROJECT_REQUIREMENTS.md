@@ -4,7 +4,9 @@ KitchenFlow is an internal restaurant order-taking and kitchen management app ba
 
 ## Development prototype
 
-The owner approved this sequence: Flutter Web first, working prototype, user feedback, improvements, native Android, then production release. The initial web milestone is a welcome screen for review. Later prototype workflows require separate approval and use mock data. Keep shared Flutter code portable to Android.
+The owner approved a Flutter Web prototype for early design feedback and then verified native Android. Android is the primary production target. Web remains supported for development previews and design verification.
+
+Functional registration, sign-in, staff identity and profile, menu management, dashboard totals, order creation and management, kitchen workflows, history, and logout will use FoodSetu. Dashboard counts must come from documented server data and identify incomplete counts. The existing role demo remains an isolated, explicitly identified development preview until the real flows replace it. Keep fictional credentials, substitute API responses, and business fixtures in isolated automated tests. Live integration requires authorized staging and separate approval for live mutations.
 
 Prototype checks cover interaction and design feedback. Android readiness, integration, security, and release acceptance remain governed by the [production roadmap](07_DEVELOPMENT_ROADMAP.md) and the [Master Prompt](01_MASTER_PROMPT.md).
 

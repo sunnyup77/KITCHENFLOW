@@ -1,5 +1,21 @@
 # Changelog
 
+## Phase 02 completed — 2026-12-14
+
+- Completed Stages B1–B6. The owner confirmed all 21 manual Android checks and approved closure and the final local checkpoint. Final formatting, analysis, and all 45 tests passed.
+- Recorded the B6 debug skipped-frame, Android Back dispatcher, and launch-intent warnings. Live FoodSetu transport remains disabled. Open production dependencies carry forward, and Phase 03 awaits separate authorization.
+
+## Phase 02 Stage B6 Android verification — 2026-12-14
+
+- Installed the existing Phase 02 APK in place on the Motorola over wireless ADB. Verified the native debug session, demo flows, system Back, resume, hot reload, and hot restart. Formatting, analysis, and 45 tests passed again.
+- The owner confirmed the native splash, welcome and forms, both preview roles, logout and Android Back, Home and resume, keyboard behavior, and scrolling.
+
+## Phase 02 Stages B1–B5 — 2026-12-14
+
+- Verified and locked Flutter Riverpod 3.5.0, Dio 5.11.1, and GoRouter 18.2.0. Moved theme and demo state to separate providers and preserved the responsive preview with centralized routes.
+- Added a contract-tested FoodSetu client, typed failures, sanitized diagnostics, session generation and cancellation, and an injectable storage interface. Live transport is disabled and test doubles stay in isolated tests.
+- Passed Dart formatting, Flutter analysis, 45 tests, both platform builds, and Chrome smoke testing. Physical Android runtime verification and Phase 02 closure await separate approval. Production authentication and native encrypted storage remain open for Phase 04.
+
 ## Phase 01 completed — 2026-12-11
 
 - Added native Android support with Kotlin, the temporary application ID `com.example.kitchenflow`, minimum API 24, and compile and target API 36. Added a branded launcher icon and splash.

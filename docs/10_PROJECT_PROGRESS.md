@@ -1,8 +1,36 @@
 # Project progress
 
-**Latest completed phase** — Phase 01, Project Initialization.
+**Latest completed phase** — Phase 02, Core Application Foundation.
 
-**Next phase** — Phase 02, Core Application Foundation, awaits separate owner authorization.
+**Next phase** — Phase 03, Design System, awaits separate owner authorization.
+
+## 2026-12-14 Phase 02 closure checkpoint
+
+- The owner reviewed the B1–B6 reports, confirmed all 21 manual checks on the Motorola Edge 50 Fusion running Android 16 (API 36), reported no blocking issues, and approved Phase 02 closure and the final local Git checkpoint. See D26 in the [decision log](11_DECISION_LOG.md).
+- Stages B1–B6 are complete. The final Dart formatting check covered 33 files. Flutter analysis found no issues and all 45 automated tests passed. The phase also verified Android and Web builds, Chrome preview flows, and native wireless debugging.
+- Live FoodSetu networking remains disabled. Authorized staging, live integration, production authentication and encrypted storage, backend contract clarifications, physical API 24 coverage, release profiling, production branding and identity, signing, and distribution remain open.
+- The B6 record below preserves the debug skipped-frame, Android Back dispatcher, and Flutter debug intent warnings. Phase 03 awaits separate approval.
+
+## 2026-12-14 Phase 02 Stage B6 runtime checkpoint
+
+- Verified a Motorola Edge 50 Fusion running Android 16 (API 36, ARM64) over wireless ADB. Installed the verified debug APK in place, kept `com.example.kitchenflow`, and attached the Flutter debugger.
+- Observed welcome rendering, login and registration validation, password masking, both registration roles, both preview workspaces, light and dark mode, keyboard dismissal and registration Back, logout and Back after logout, and Home/resume with the preview tab retained. Hot reload preserved the Chef tab and theme. Hot restart cleared the in-memory preview state.
+- The debug cold activity launch took 3.21 seconds. Hot reload reported 370 ms and hot restart reported 3.38 seconds. App logs showed skipped-frame, Android Back dispatcher, and Flutter debug launch-intent warnings. The inspected app logs contained no crash, ANR, or unhandled Flutter error. Release performance profiling remains open.
+- Reran formatting, analysis, and all 45 tests successfully. Live FoodSetu transport remains disabled. The demo required no real credentials, and no real tokens or operational fixtures were introduced.
+- The owner confirmed the native splash, welcome screen and Get Started action, blank sign-in validation, password visibility, registration opening, and both registration-role selections on the Motorola.
+- The owner confirmed Order Taker Home, Orders, Menu, and Profile, and Chef Kitchen, History, and Profile. In both previews, light and dark mode, logout, and Android Back after logout passed. The owner also verified Home and resume, keyboard opening and dismissal, and scrolling, and observed no unexpected crashes or layout issues.
+- After the hands-on review, verified that the installed APK SHA-256 matched the Phase 02 build and reran all 36 network and session tests successfully. Relaunched the installed app to restore the Flutter debug session after it disconnected.
+- No application code, dependencies, or Android configuration changed during B6 verification. The subsequent closure approval is recorded above.
+
+## 2026-12-14 Phase 02 Stages B1–B5 checkpoint
+
+- The owner approved real FoodSetu data for functional features, Android as the primary production platform, and Web for development previews. The existing role demo remains an identified development preview. See D22 and D23 in the [decision log](11_DECISION_LOG.md).
+- Resolved Flutter Riverpod 3.5.0, Dio 5.11.1, and GoRouter 18.2.0. The isolated probe passed Dart formatting, analysis, the six baseline widget tests, Android and Web builds, and a Chrome runtime exercise of all three packages. Existing locked package versions were preserved. The reviewed active Pub advisory for Dio affects versions earlier than 5.0.0.
+- Migrated theme selection and demo role to separate Riverpod providers and centralized routing with GoRouter. Preserved the welcome screen, branding, forms, explicit role selector, responsive navigation, and both development roles.
+- Mapped all 11 FoodSetu operations to the original OpenAPI contract. Added approved-destination checks, typed envelopes and failures, bearer injection, cancellation, and sanitized diagnostics. Application transport remains disabled with zero automatic retries. Tests use injected adapters.
+- Added session verification state, account and request generations, expiry, connectivity state, and an injectable credential storage interface. Automated tests use an in-memory store. Native encrypted storage and real authentication remain Phase 04 work.
+- Final lockfile resolution, Dart formatting, Flutter analysis, and all 45 tests passed. The ARM64 Android debug APK and isolated Web build succeeded. The debug APK is 116.7 MB. Release size and startup profiling remain Phase 14 work. Chrome at 390 and 1280 logical pixels verified the demo routes, both roles, responsive layout, theme switching, refresh, Back, logout, direct workspace access, and unknown-route recovery. The Chrome test observed zero external requests.
+- No live FoodSetu calls, native runtime installation, Git commit, or push occurred. Android runtime verification on a physical device is required before Phase 02 closure. Keep the original API contracts, approved artwork, Master Prompt, and production roadmap intact.
 
 ## 2026-12-11 Phase 01 closure checkpoint
 
@@ -44,7 +72,7 @@ Documentation checks passed for the approved change scope, relative links, origi
 
 ## Open gates
 
-- Await separate authorization for Phase 02. Full Order Taker and Chef workflows remain gated.
+- Await separate authorization for Phase 03. Full Order Taker and Chef workflows remain gated.
 - See [known issues](12_KNOWN_ISSUES.md) for company authorization, platform readiness, application identity, production assets, backend and staging dependencies, table rules, retention policy, palette, and release decisions.
 
 Update future checkpoints with the date, task, changed files, checks and actual results, blockers, next authorized action, and commit ID if authorized.
