@@ -9,6 +9,7 @@ final class FakeTransport implements HttpClientAdapter {
 
   final FutureOr<ResponseBody> Function(RequestOptions) respond;
   final requests = <RequestOptions>[];
+  final requestBodies = <String?>[];
   bool closed = false;
 
   @override
@@ -18,7 +19,11 @@ final class FakeTransport implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     requests.add(options);
-    await requestStream?.drain<void>();
+    requestBodies.add(
+      requestStream == null
+          ? null
+          : await utf8.decoder.bind(requestStream).join(),
+    );
     return respond(options);
   }
 

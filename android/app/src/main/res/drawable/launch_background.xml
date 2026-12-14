@@ -2,8 +2,8 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@color/kitchenflow_launch_surface" />
     <item
-        android:drawable="@mipmap/ic_launcher"
+        android:drawable="@drawable/kitchenflow_splash_mark"
         android:gravity="center"
-        android:width="88dp"
-        android:height="88dp" />
+        android:width="288dp"
+        android:height="288dp" />
 </layer-list>

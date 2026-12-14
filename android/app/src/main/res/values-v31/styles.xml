@@ -2,5 +2,7 @@
 <resources>
     <style name="LaunchTheme" parent="@style/KitchenFlowWindowTheme">
         <item name="android:windowSplashScreenBackground">@color/kitchenflow_launch_surface</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/kitchenflow_splash_mark</item>
+        <item name="android:windowSplashScreenBehavior">icon_preferred</item>
     </style>
 </resources>

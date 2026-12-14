@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="kitchenflow_launch_surface">#1A211D</color>
+    <color name="kitchenflow_splash_mark_ink">#F4EFE4</color>
+    <bool name="kitchenflow_light_system_bars">false</bool>
+</resources>

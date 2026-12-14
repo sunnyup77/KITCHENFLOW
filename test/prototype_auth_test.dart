@@ -1,17 +1,16 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kitchenflow/app/kitchenflow_app.dart';
-import 'package:kitchenflow/app/prototype_session.dart';
+import 'package:kitchenflow/core/session/session_state.dart';
 import 'package:kitchenflow/design/sliding_segmented_control.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'auth_fixture.dart';
 
 void main() {
   Future<void> openSignIn(WidgetTester tester, Size size) async {
     await tester.binding.setSurfaceSize(size);
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(const ProviderScope(child: KitchenFlowApp()));
-    await tester.pumpAndSettle();
-    await press(tester, find.text('Get Started'));
+    await tester.pumpWidget(authFixtureApp());
+    await settleStartup(tester);
   }
 
   testWidgets('demo role entry, mobile destinations, and logout', (
@@ -69,20 +68,18 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('simulated sign-in validates and reveals a fictional password', (
-    tester,
-  ) async {
+  testWidgets('sign-in validates and reveals a password', (tester) async {
     await openSignIn(tester, const Size(390, 844));
     final signIn = find.widgetWithText(FilledButton, 'Sign in');
     await press(tester, signIn);
-    expect(find.text('Enter a 10-digit demo mobile number.'), findsOneWidget);
     expect(
-      find.text('Use at least 8 characters for the demo password.'),
+      find.text('Enter 10 digits starting with 6, 7, 8 or 9.'),
       findsOneWidget,
     );
+    expect(find.text('Use 8–72 UTF-8 bytes for the password.'), findsOneWidget);
 
     final fields = find.byType(TextFormField);
-    await tester.enterText(fields.at(0), '0000000000');
+    await tester.enterText(fields.at(0), '9000000000');
     await tester.enterText(fields.at(1), 'sample-demo-password');
     final password = find.descendant(
       of: fields.at(1),
@@ -92,52 +89,59 @@ void main() {
     await press(tester, find.byTooltip('Show password'));
     expect(tester.widget<EditableText>(password).obscureText, isFalse);
     await press(tester, signIn);
-    expect(find.text('Home preview'), findsOneWidget);
-    expect(find.byType(TextFormField), findsNothing);
+    expect(
+      find.text('Service access is unavailable in this build.'),
+      findsOneWidget,
+    );
+    expect(find.text('Home preview'), findsNothing);
   });
 
-  testWidgets('demo registration validates confirmation, invite, and role', (
+  testWidgets('registration requires valid details and an explicit role', (
     tester,
   ) async {
     await openSignIn(tester, const Size(390, 844));
     await press(tester, find.text('Create account'));
-    final roleControl = find.byType(SlidingSegmentedControl<PrototypeRole>);
+    final roleControl = find.byType(SlidingSegmentedControl<StaffRole>);
     expect(
-      tester.widget<SlidingSegmentedControl<PrototypeRole>>(roleControl).value,
+      tester.widget<SlidingSegmentedControl<StaffRole>>(roleControl).value,
       isNull,
     );
     expect(find.text('Order Taker'), findsOneWidget);
     expect(find.text('Chef'), findsOneWidget);
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), 'Fictional Tester');
-    await tester.enterText(fields.at(1), '0000000000');
+    await tester.enterText(fields.at(1), '6000000000');
     await tester.enterText(fields.at(2), 'sample-demo-password');
     await tester.enterText(fields.at(3), 'different-demo-password');
 
-    final createAccount = find.widgetWithText(
-      FilledButton,
-      'Create demo account',
-    );
-    await press(tester, createAccount);
+    final createAccount = find.widgetWithText(FilledButton, 'Create account');
+    expect(tester.widget<FilledButton>(createAccount).onPressed, isNull);
+    await press(tester, fields.at(4));
     expect(find.text('The passwords must match.'), findsOneWidget);
-    expect(find.text('Choose a demo role.'), findsOneWidget);
-    expect(find.text('Enter a fictional invite code.'), findsOneWidget);
+    expect(find.text('Enter your invitation code.'), findsNothing);
 
     await tester.ensureVisible(fields.at(3));
     await tester.enterText(fields.at(3), 'sample-demo-password');
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilledButton>(createAccount).onPressed, isNull);
     await press(tester, find.text('Order Taker'));
-    expect(find.text('Choose a demo role.'), findsNothing);
+    expect(tester.widget<FilledButton>(createAccount).onPressed, isNull);
     await press(tester, find.text('Chef'));
     expect(
-      tester.widget<SlidingSegmentedControl<PrototypeRole>>(roleControl).value,
-      PrototypeRole.chef,
+      tester.widget<SlidingSegmentedControl<StaffRole>>(roleControl).value,
+      StaffRole.chef,
     );
     await tester.ensureVisible(fields.at(4));
     await tester.enterText(fields.at(4), 'fictional-invite');
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilledButton>(createAccount).onPressed, isNotNull);
     await press(tester, createAccount);
 
-    expect(find.text('Chef demo'), findsOneWidget);
-    expect(find.text('Kitchen preview'), findsOneWidget);
+    expect(
+      find.text('Service access is unavailable in this build.'),
+      findsOneWidget,
+    );
+    expect(find.text('Kitchen preview'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -148,7 +152,7 @@ void main() {
       await press(tester, find.byTooltip('Switch to dark theme'));
       await press(tester, find.text('Create account'));
 
-      final control = find.byType(SlidingSegmentedControl<PrototypeRole>);
+      final control = find.byType(SlidingSegmentedControl<StaffRole>);
       await tester.ensureVisible(control);
       final buttons = find.descendant(
         of: control,

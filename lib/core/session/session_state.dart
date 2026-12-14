@@ -1,5 +1,21 @@
 import '../errors/app_failure.dart';
 
+enum StaffRole {
+  orderTaker('ORDER_TAKER', 'Order Taker'),
+  chef('CHEF', 'Chef');
+
+  const StaffRole(this.wireName, this.label);
+
+  final String wireName;
+  final String label;
+
+  static StaffRole fromWire(String value) => switch (value) {
+    'ORDER_TAKER' => orderTaker,
+    'CHEF' => chef,
+    _ => throw const FormatException('Unknown staff role'),
+  };
+}
+
 enum SessionStatus {
   unverified,
   signedOut,
@@ -13,12 +29,14 @@ final class SessionState {
     required this.status,
     required this.generation,
     this.accountId,
+    this.role,
     this.failure,
   });
 
   final SessionStatus status;
   final int generation;
   final int? accountId;
+  final StaffRole? role;
   final AppFailure? failure;
 
   bool get isVerified => status == SessionStatus.verified;

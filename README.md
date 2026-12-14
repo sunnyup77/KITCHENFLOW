@@ -6,9 +6,11 @@ KitchenFlow is one Android-first Flutter application for restaurant order takers
 
 ## Project status
 
-Phase 02 — Core Application Foundation is complete with owner approval. Phase 03 — Design System awaits separate authorization. Android is the production target and Web supports development previews and design verification. The existing screens remain an identified development preview. Live FoodSetu networking stays disabled until staging is authorized. Native Android retains the temporary application ID `com.example.kitchenflow` and minimum API 24. See [project progress](docs/10_PROJECT_PROGRESS.md) and [known issues](docs/12_KNOWN_ISSUES.md) for device verification results and remaining approval gates.
+Phase 03 Milestones 01 and 02 are complete and owner-approved. They cover the branded startup, KitchenFlow Pulse, and early FoodSetu authentication with encrypted Android session storage. The owner verified startup, registration, and sign-in on the Motorola Edge 50 Fusion. Hosted registration, login, session verification, and logout are authorized in an opt-in Android debug review build. Phase 03 Milestone 03 and the remaining Phase 04 acceptance work await separate authorization.
 
-Company authorization is required before storing or sharing FoodSetu API materials and branding through GitHub. Keep the materials private pending authorization. Keep credentials, populated Postman environments, and signing material out of Git. Keep API fixtures and test doubles in isolated automated tests. Live integration requires a dedicated, authorized staging environment and test accounts.
+Android is the production target and Web supports design review through a separately identified role preview. The temporary Android application ID is `com.example.kitchenflow` and the minimum Android version is API 24. See [project progress](docs/10_PROJECT_PROGRESS.md) and [known issues](docs/12_KNOWN_ISSUES.md) for verification results and approval gates.
+
+Company authorization is required before storing or sharing FoodSetu API materials and branding through GitHub. Keep the materials private pending authorization. Keep credentials, populated Postman environments, and signing material out of Git. Keep API fixtures and test doubles in isolated automated tests. Live integration beyond the approved hosted Android authentication review requires authorized staging and test accounts.
 
 ## Start
 

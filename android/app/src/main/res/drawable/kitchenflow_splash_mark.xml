@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="1440"
+    android:viewportHeight="1440">
+    <!-- The launcher mark geometry at the same 96 dp design scale as Flutter. -->
+    <group android:translateX="-305" android:translateY="180">
+        <path
+            android:fillColor="@color/kitchenflow_splash_mark_ink"
+            android:pathData="M838,324 H926 V544 C888,579 864,615 838,661 Z" />
+        <path
+            android:fillColor="@color/kitchenflow_splash_mark_orange"
+            android:pathData="M1034,556 L1208,768 H1101 L982,619 C997,595 1015,573 1034,556 Z" />
+        <path android:pathData="M838,768 C838,687 901,585 971,532 C996,509 1002,491 998,466 C991,425 1010,405 1035,382 L1113,316 Q1120,311 1125,318 Q1128,323 1121,330 L1043,414 Q1037,422 1044,428 Q1050,434 1057,426 L1141,343 Q1148,337 1152,343 Q1156,348 1150,354 L1072,440 Q1065,448 1071,454 Q1078,461 1086,452 L1169,369 Q1175,363 1180,368 Q1184,373 1178,380 L1101,469 Q1094,477 1101,483 Q1107,488 1114,480 L1196,394 Q1203,388 1208,394 Q1212,398 1205,406 L1147,480 C1120,517 1100,534 1060,530 C1039,527 1022,530 1002,548 C958,586 925,663 926,738 L926,768 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:startX="1045"
+                    android:startY="444"
+                    android:endX="972"
+                    android:endY="544"
+                    android:startColor="@color/kitchenflow_splash_mark_orange"
+                    android:endColor="@color/kitchenflow_splash_mark_ink" />
+            </aapt:attr>
+        </path>
+    </group>
+</vector>

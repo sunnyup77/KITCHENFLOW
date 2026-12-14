@@ -3,4 +3,7 @@
     <string name="app_name">KitchenFlow</string>
     <color name="kitchenflow_launcher_background">#F97316</color>
     <color name="kitchenflow_launch_surface">#FCF7EF</color>
+    <color name="kitchenflow_splash_mark_ink">#19271F</color>
+    <color name="kitchenflow_splash_mark_orange">#F97316</color>
+    <bool name="kitchenflow_light_system_bars">true</bool>
 </resources>

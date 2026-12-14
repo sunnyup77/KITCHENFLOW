@@ -1,5 +1,43 @@
 # Changelog
 
+## Phase 03 Milestones 01 and 02 completed — 2026-12-14
+
+- The owner personally verified KitchenFlow on the Motorola Edge 50 Fusion and approved both milestones and the local checkpoint. Manual live registration and login passed. A signed-in cold launch verified the stored session through `GET /me` and opened the assigned workspace.
+- Approved the 2,250 ms Android startup target and the 750 ms static reduced-motion welcome. Physical checks covered light and dark mode, signed-in and signed-out cold launches, and background resume.
+- Passed final Dart formatting, Flutter analysis, 78 automated tests, Android debug and profile builds, and Git whitespace checks. Hosted authentication remains limited to the authorized Android debug review. Production authentication acceptance remains Phase 04 work.
+
+## Milestone 02 Android startup timing — 2026-12-14
+
+- Timed the logo handoff, welcome entrance, and readable hold from Flutter's first frame. Exit takes 250 ms after the 2,000 ms presentation and session readiness. Reduced motion uses a shorter static welcome and a direct handoff.
+- Added timing coverage for immediate and delayed results, recoverable verification failures, and foreground resume.
+
+## Milestone 02 Android startup handoff — 2026-12-14
+
+- Matched the centered native and Flutter marks in both themes. Began the welcome animation after the first rasterized frame and applied themed loading text. Session readiness continues to determine the destination and when Pulse appears.
+- Verified cold launches on the Motorola in debug and profile. After the owner signed in, a cold debug launch verified the stored session through `GET /me` and opened the assigned workspace.
+
+## Milestone 02 hosted Android registration — 2026-12-14
+
+- Enabled owner-approved registration in the opt-in Android authentication review build. A valid form submits through the existing API client, displays KitchenFlow Pulse while pending, and returns to sign-in after the server confirms account creation.
+
+## Milestone 02 hosted authentication review — 2026-12-14
+
+- Added an opt-in Android debug transport for the authorized hosted login, identity verification, and logout operations. Registration awaited the later approval recorded above. Web, menu, and order requests remain disabled.
+- Added sanitized hosted authentication diagnostics and opt-in cold-start timing for offline debug and profile comparisons.
+
+## Phase 03 Milestone 02 — 2026-12-14
+
+- Added “WELCOME TO”, a two-tone KitchenFlow wordmark, and the reduced-motion startup handoff. Added five-bar KitchenFlow Pulse for verification and foreground authentication progress.
+- Added contract-backed registration, login, restored-session verification, and logout through the existing API client. Secure Android storage and route guards use the server role. Credential-free demos retain separate state.
+- The initial integration used isolated adapters pending hosted review. Authenticated Web access remains open.
+
+## Phase 03 Milestone 01 — 2026-12-14
+
+- Recorded the premium minimalist, professional utility, and selected modern Bento design direction.
+- Added automatic branded startup to sign-in on Android and Web, with light, dark, and reduced-motion behavior.
+- Updated development registration with interaction-based field errors, FoodSetu byte and format checks, explicit role selection, and a guarded local submission.
+- Passed Dart formatting, Flutter analysis, 53 tests, the Android debug and Web builds, and Chrome runtime verification. Physical Android verification followed during Milestone 02.
+
 ## Phase 02 completed — 2026-12-14
 
 - Completed Stages B1–B6. The owner confirmed all 21 manual Android checks and approved closure and the final local checkpoint. Final formatting, analysis, and all 45 tests passed.

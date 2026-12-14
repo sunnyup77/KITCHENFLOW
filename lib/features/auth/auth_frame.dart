@@ -8,9 +8,16 @@ import '../../design/prototype_components.dart';
 import '../../design/prototype_theme.dart';
 
 class AuthFrame extends ConsumerWidget {
-  const AuthFrame({super.key, required this.child});
+  const AuthFrame({
+    super.key,
+    required this.child,
+    this.showBack = true,
+    this.backEnabled = true,
+  });
 
   final Widget child;
+  final bool showBack;
+  final bool backEnabled;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -38,13 +45,16 @@ class AuthFrame extends ConsumerWidget {
                     children: [
                       Row(
                         children: [
-                          IconButton(
-                            tooltip: 'Back',
-                            icon: const Icon(Icons.arrow_back),
-                            onPressed: () =>
-                                PrototypeRoute.welcome.back(context),
-                          ),
-                          const SizedBox(width: LayoutTokens.tight),
+                          if (showBack) ...[
+                            IconButton(
+                              tooltip: 'Back',
+                              icon: const Icon(Icons.arrow_back),
+                              onPressed: backEnabled
+                                  ? () => PrototypeRoute.signIn.back(context)
+                                  : null,
+                            ),
+                            const SizedBox(width: LayoutTokens.tight),
+                          ],
                           Expanded(
                             child: Text(
                               'KitchenFlow',

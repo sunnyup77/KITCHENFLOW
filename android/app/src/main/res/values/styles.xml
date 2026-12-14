@@ -2,6 +2,10 @@
 <resources>
     <style name="KitchenFlowWindowTheme" parent="@android:style/Theme.Light.NoTitleBar">
         <item name="android:windowBackground">@color/kitchenflow_launch_surface</item>
+        <item name="android:statusBarColor">@color/kitchenflow_launch_surface</item>
+        <item name="android:navigationBarColor">@color/kitchenflow_launch_surface</item>
+        <item name="android:windowLightStatusBar">@bool/kitchenflow_light_system_bars</item>
+        <item name="android:windowLightNavigationBar">@bool/kitchenflow_light_system_bars</item>
     </style>
     <style name="LaunchTheme" parent="@style/KitchenFlowWindowTheme">
         <item name="android:windowBackground">@drawable/launch_background</item>

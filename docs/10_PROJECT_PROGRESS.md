@@ -2,7 +2,60 @@
 
 **Latest completed phase** — Phase 02, Core Application Foundation.
 
-**Next phase** — Phase 03, Design System, awaits separate owner authorization.
+**Current phase** — Phase 03, Design System. Milestones 01 and 02 are complete and owner-approved. Milestone 03 awaits separate owner authorization.
+
+## 2026-12-14 Phase 03 Milestones 01 and 02 closure
+
+- The owner personally tested KitchenFlow on the Motorola Edge 50 Fusion, confirmed live registration and login, approved the final startup presentation, and authorized the local checkpoint for both milestones. See D33 in the [decision log](11_DECISION_LOG.md).
+- The approved Android startup targets 2,250 ms from Flutter's first visible frame, including a 1,250 ms fully visible welcome and a 250 ms exit when verification is ready. Reduced motion uses a 750 ms static welcome and a direct handoff when ready. Verification runs concurrently. Physical checks covered signed-out and signed-in cold starts, light and dark themes, reduced motion, and background resume without replay.
+- Hosted review authorization covers `POST /register`, `POST /login`, `GET /me`, and `POST /logout` in the opt-in Android debug build. The owner completed registration and login manually. A signed-in cold launch returned HTTP 200 from `GET /me` and opened the assigned workspace. Logout success, unauthorized responses, and local cleanup have automated coverage. Independent live verification of server token revocation remains open.
+- Final Dart formatting and Flutter analysis passed. All 78 automated tests passed, the Android debug and profile builds succeeded, and Git whitespace checks passed. The approved Master Prompt, original API contracts, branding reference, and production roadmap were preserved.
+- Authentication and Android encrypted storage were implemented early. Phase 04 retains production authentication acceptance. Hosted scope, unresolved backend contracts, staging for later features, authenticated Web, representative device coverage, release profiling, production branding and identity, signing, and distribution carry forward.
+
+## 2026-12-14 Milestone 02 branded startup timing refinement
+
+- The owner approved the startup visuals and a 2,250 ms target presentation from Flutter's first frame. See D32 in the [decision log](11_DECISION_LOG.md). The centered mark carries across the first 300 ms. The text enters over the next 450 ms. The full welcome remains through 2,000 ms, followed by a 250 ms exit when session initialization is ready. Reduced motion uses a 750 ms static welcome when ready.
+- Startup and session verification run concurrently. Pulse appears during genuine pending work. An outstanding verification retains the welcome, and returning from the background preserves the completed startup state.
+- Flutter formatting and analysis passed, and all 78 automated tests passed, including timing boundaries, fast and slow verification, early and late verification failures, reduced motion, and resume.
+- On the Motorola, the regular signed-out dark debug and light profile APKs displayed their destinations 2,285 ms and 2,266 ms after the first Flutter frame, respectively. The fully visible welcome held approximately 1.33 seconds in debug and 1.24 seconds in profile. The first Flutter raster took 1,968 ms and 158 ms after Dart entry in those respective samples. Reduced motion displayed a static welcome with a direct handoff after 753 ms. Sequential screenshots preserve the recording timestamps.
+- In the signed-in debug cold launch, the first Flutter raster took 1,830 ms after Dart entry. The presentation took 2,260 ms, including approximately 1.12 seconds with the welcome fully visible. Hosted `GET /me` returned HTTP 200 and the assigned workspace opened. A background and hot-resume check retained the same process and the same single presentation. The owner reviewed this installed debug build for closure.
+
+## 2026-12-14 Milestone 02 final Android startup review
+
+- The owner confirmed live login and registration and requested a startup-only fix. The baseline recording reproduced Android's launcher-icon fallback and an unthemed loading label during the handoff. Android now passes the centered K/fork mark to Flutter on matched light and dark surfaces. Flutter uses normal Material typography and starts the welcome entrance after the first frame is rasterized.
+- Dart formatting and Flutter analysis passed. All 77 tests passed, including fast initialization, stationary logo placement, loading typography, reduced motion, and restored-session navigation. The Android debug and profile builds passed.
+- Recorded actual cold launches on the Motorola Edge 50 Fusion. Signed-out launches reached sign-in in dark debug and both profile themes. The owner signed in using the restored debug build and the sanitized log confirmed HTTP 200 for login and for `GET /me` on the next cold launch. The capture showed Pulse during verification, then the assigned workspace.
+- At this checkpoint the installed debug app was available for the owner's final visual review. The approval is recorded in the closure entry above.
+
+## 2026-12-14 Milestone 02 hosted registration activation
+
+- The owner explicitly approved hosted registration in the Android review build and will submit their test account directly. See D30 in the [decision log](11_DECISION_LOG.md). Removed the separate registration gate and kept the existing form validation, selected role and invitation payload, Pulse, and duplicate-submission guard. Menu, order, and Web requests remain disabled.
+- Dart formatting, Flutter analysis, all 74 tests, and the Android debug build passed. Installed and launched the updated review APK on the Motorola Edge 50 Fusion. Live registration is ready for owner testing.
+
+## 2026-12-14 Milestone 02 hosted authentication and startup review
+
+- The owner conveyed supervisor authorization to use the existing hosted FoodSetu environment for approved-account Android authentication testing. See D29 in the [decision log](11_DECISION_LOG.md). The opt-in Android debug build permits login, session identity verification, and logout. Live registration requires separate confirmation before enabling its build gate. Menu, orders, Web, and release traffic remain disabled.
+- Formatting and Flutter analysis passed, all 74 tests passed, and the opted-in debug APK installed and launched on the Motorola Edge 50 Fusion. The Web build stayed offline in Chrome even with both Android review flags supplied.
+- The sanitized log recorded a hosted login response of HTTP 401. The owner authorized a cold restart, which produced no observed `/me` request. These initial attempts had yet to demonstrate sign-in, server-role navigation, restoration, or logout. Registration had yet to be submitted.
+- Measured three cold launches per mode on the same API 36 phone using offline builds and Android's Activity Manager. Median activity startup was 2,881 ms in debug and 587 ms in profile. Debug logged 134–167 skipped frames. Profile emitted no skipped-frame warning in these samples.
+- The median first Flutter rasterized frame was 1,997 ms after Dart entry in debug and 165 ms in profile. The median secure-storage read took 1,141 ms in debug and 377 ms in profile, including platform dispatch and scheduling. The read overlaps startup, and the timings do not isolate Keystore operations. The delay was already evident before the first Flutter frame. No startup design, session verification, or security changes were made.
+
+## 2026-12-14 Phase 03 Milestone 02 checkpoint
+
+- The owner authorized the branded text animation, KitchenFlow Pulse, and early authentication integration. See D28 in the [decision log](11_DECISION_LOG.md).
+- Added automatic branded startup and theme-aware reduced-motion behavior. Replaced simulated credential flows with the documented registration, login, session verification, and logout operations through the existing API client. Credential-free previews use separate state and routes.
+- Resolved Flutter Secure Storage 11.2.0 for Android, preserving minimum API 24. The debug APK includes cloud backup and device-transfer exclusions. The isolated test on the Motorola Edge 50 Fusion running Android 16 verified encrypted write and read, persistence across a process restart, and credential cleanup. The storage test used a separate namespace and a synthetic value.
+- Dart formatting and Flutter analysis passed. All 72 automated tests passed. The Android debug and Web builds succeeded. Chrome smoke checks covered mobile and desktop layouts, guarded routes, both themes, registration and login validation, browser navigation, both demos, and zero external requests or uncaught exceptions.
+- Installed the regular debug APK after the isolated storage check, verified its hash on the Motorola, and cold-launched it with Flutter attached. The checked logs contained no crash, ANR, or unhandled Flutter exception. The debug launch reported 179 skipped frames. Startup appearance and interactions await manual owner review. The plugin dependency build automatically installed Android SDK Platform 35 and CMake 3.22.1 using existing licenses. KitchenFlow still compiles and targets API 36.
+- The authorized backend and test account details remain open. Live requests are disabled. Phase 04 retains live authentication and revocation acceptance, and authenticated Web access has a separate approval gate. Physical API 24 compatibility and actual device-transfer testing remain open.
+
+## 2026-12-14 Phase 03 Milestone 01 checkpoint
+
+- Recorded the approved design direction and milestone scope in D27 of the [decision log](11_DECISION_LOG.md). Updated the design system, screen specifications, and architecture records.
+- Replaced the interactive welcome screen with automatic branded startup and sign-in. Web removes the branded startup surface on Flutter's first frame. Android retains the native icon and hands off to Flutter on a matching light or dark surface. The startup transition respects reduced motion and is outside navigation history.
+- Updated registration to show errors after editing and leaving invalid fields. Create demo account remains disabled until all fields pass local contract validation and a role is selected. Submission stays in the isolated development preview and guards against duplicate activation.
+- Dart formatting covered 37 files, Flutter analysis found no issues, and all 53 automated tests passed. The ARM64 Android debug APK and Web build succeeded. Chrome at 390 and 1280 logical pixels verified the startup redirect, registration state, role selection, themes, refresh, browser Back, both demo roles, and unknown-route recovery. Chrome reported no uncaught errors or external requests.
+- At this checkpoint, physical Android verification of the updated handoff remained pending and live FoodSetu transport was disabled. Later checkpoints record the device review and hosted authentication authorization.
 
 ## 2026-12-14 Phase 02 closure checkpoint
 
@@ -72,7 +125,7 @@ Documentation checks passed for the approved change scope, relative links, origi
 
 ## Open gates
 
-- Await separate authorization for Phase 03. Full Order Taker and Chef workflows remain gated.
+- Await separate owner authorization for Phase 03 Milestone 03 or any subsequent phase. Full Order Taker and Chef workflows remain gated.
 - See [known issues](12_KNOWN_ISSUES.md) for company authorization, platform readiness, application identity, production assets, backend and staging dependencies, table rules, retention policy, palette, and release decisions.
 
 Update future checkpoints with the date, task, changed files, checks and actual results, blockers, next authorized action, and commit ID if authorized.

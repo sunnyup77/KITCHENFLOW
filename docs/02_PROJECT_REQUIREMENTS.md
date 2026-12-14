@@ -10,6 +10,8 @@ Functional registration, sign-in, staff identity and profile, menu management, d
 
 Prototype checks cover interaction and design feedback. Android readiness, integration, security, and release acceptance remain governed by the [production roadmap](07_DEVELOPMENT_ROADMAP.md) and the [Master Prompt](01_MASTER_PROMPT.md).
 
+Phase 03 Milestone 02 brings registration, sign-in, session verification, sign-out, and Android encrypted credential storage forward from Phase 04. Authentication uses documented FoodSetu operations. Automated tests use isolated adapters, and the owner approved manual Android authentication review against the hosted service, including owner-submitted registration. The credential-free role preview stays separate from staff sign-in. Authenticated Web access requires separate approval.
+
 ## Approved product requirements
 
 - Android is the first native production target. Use English with localization-ready architecture and support light and dark themes. Support responsive layouts, including mobile and tablet chef workflows.

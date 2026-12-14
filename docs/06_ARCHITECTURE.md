@@ -1,12 +1,14 @@
 # Architecture
 
-The approved stack is Flutter, Dart, Material 3, Riverpod, Dio, go_router, and platform secure storage. Phase 02 resolves `flutter_riverpod` 3.5.0, `dio` 5.11.1, and `go_router` 18.2.0 alongside `material_ui` 1.13.0. Native encrypted storage and its Android backup policy belong to Phase 04. Review compatibility before adding dependencies.
+The approved stack is Flutter, Dart, Material 3, Riverpod, Dio, go_router, and platform secure storage. Phase 02 resolves `flutter_riverpod` 3.5.0, `dio` 5.11.1, and `go_router` 18.2.0 alongside `material_ui` 1.13.0. Phase 03 Milestone 02 brings forward Android session storage using `flutter_secure_storage` 11.2.0 and the Android backup policy.
 
 ## Shared services and feature state
 
 Use feature-first layers from UI to notifier/provider, repository, feature API service, shared API client, and backend. Centralize configuration, endpoints, route guards, auth interception, storage, typed errors, theme, notification feedback, and sanitized logging. Attach tokens only to approved hosts. Widgets render typed state and invoke defined actions. Use one session owner and one source of order state per authenticated account, with separate staff and chef projections. In-session order state for staff can represent orders across creators only within verified backend authorization. Use immutable state, selective subscriptions, request cancellation, session-generation guards, revision checks, and lifecycle disposal.
 
 Phase 02 keeps the root provider scope, preview routing, and preview state in `lib/app/`. The router owns the existing five preview routes and recovery for unknown routes or a missing demo role. Separate providers own theme mode and the in-memory demo role. Form input, focus, password visibility, and workspace tabs stay local. Keep navigation and state wiring separate from visual composition so future redesigns can replace screens, colors, typography, or layouts independently of networking and storage. Existing Material themes and visual components stay in `lib/design/`.
+
+Phase 03 Milestone 01 makes the root route a redirect to sign-in. Android and Web startup presentation is outside the navigation stack. Registration keeps field interaction and validation in the authentication feature. The Phase 02 session and network boundaries continue to govern future live authentication.
 
 ## Phase 02 API and session foundation
 
@@ -15,7 +17,14 @@ Phase 02 keeps the root provider scope, preview routing, and preview state in `l
 - `lib/core/errors/` maps documented API responses and Dio failures to typed, actionable failures. `lib/core/logging/` reports safe operation names, status codes, and known error codes without retaining raw server messages, bodies, tokens, or personal data.
 - The OpenAPI contract and HTML manual enumerate common failures such as `403 HTTPS_REQUIRED` and `500 SERVER_ERROR` that the shorter endpoint summaries in `API.md` omit in places. The shared mapper handles those documented failures.
 - `lib/core/session/` owns verification status, account identity, request generations, expiry, cancellation, a storage interface, and connectivity states. Each session change invalidates protected work from the previous generation. Serialized credential cleanup cannot overwrite a newer session. The application has no storage adapter in Phase 02. The unit tests inject an in-memory store.
-- A restored token is a verification candidate only. In Phase 04, design the narrow verification path for `/me` before granting access to ordinary protected requests. The API has no refresh endpoint. Phase 05 adds full operational route and role guards. Session deletion is separate from future account-bound order recovery.
+- A restored token is a verification candidate only. The API has no refresh endpoint. Phase 05 adds full operational route and role guards. Session deletion is separate from future account-bound order recovery.
+
+## Milestone 02 authentication
+
+- Authentication widgets invoke a Riverpod controller. The controller owns the foreground operation, cancellation, failure, and notices. The authentication service uses the existing Dio API boundary for register, login, identity verification, and logout. Loading feedback is rendered by widgets.
+- The stored candidate can authorize only `GET /me` until verified. The session controller keeps the bearer and server role separate from the demo role, serializes credential writes and cleanup, and invalidates obsolete work on expiry or account changes. The authenticated workspace uses a distinct guarded route. Only Android configures a credential store.
+- Use Android Keystore-backed encrypted storage for the bearer and absolute expiry. Exclude plugin preferences from Android backup and device transfer. Isolated adapter tests cover the contract.
+- The hosted review uses the default native Dio adapter through the existing API client only when explicitly enabled in an Android debug build with `--dart-define=KITCHENFLOW_HOSTED_AUTH_REVIEW=true`. The API boundary allows register, login, identity verification, and logout in that mode. Default, Web, profile, and release builds keep live transport disabled. The client continues to enforce the approved HTTPS destination and disables redirects and automatic retries.
 
 ## Connectivity and synchronization
 
@@ -31,4 +40,4 @@ Keep drafts and durable recovery records isolated by account. Persist the origin
 
 ## Backend boundaries
 
-Obtain backend developer confirmation for cross-staff reads and mutations before implementing staff order access. Verify using authorized staging before acceptance. Functional operations use FoodSetu, with mocks and fixtures limited to isolated automated tests. Keep live transport disabled until staging is authorized and keep environment credentials outside source control. Authenticated Web access needs separate approval and verification of CORS, browser redirects, credential storage, and exact integer handling. Record architecture decisions in the [decision log](11_DECISION_LOG.md).
+Obtain backend developer confirmation for cross-staff reads and mutations before implementing staff order access. Verify using authorized staging before acceptance. Functional operations use FoodSetu, with mocks and fixtures limited to isolated automated tests. The approved hosted Android authentication review in D29 and D30 is the current exception to the staging gate. Keep environment credentials outside source control. Authenticated Web access needs separate approval and verification of CORS, browser redirects, credential storage, and exact integer handling. Record architecture decisions in the [decision log](11_DECISION_LOG.md).

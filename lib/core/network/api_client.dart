@@ -6,6 +6,7 @@ import '../errors/app_failure.dart';
 import '../logging/app_diagnostics.dart';
 import 'api_envelope.dart';
 import 'foodsetu_endpoint.dart';
+import 'hosted_auth.dart';
 
 abstract interface class AuthorizedRequest {
   String get bearerToken;
@@ -22,8 +23,9 @@ final class ApiClient {
   ApiClient({
     required ApiConfig config,
     required AuthorizeRequest authorize,
+    HostedAuth hostedAuth = HostedAuth.disabled,
     FailureReporter reportFailure = reportApiFailure,
-  }) : this._(config, authorize, reportFailure, null);
+  }) : this._(config, authorize, reportFailure, hostedAuth, null);
 
   @visibleForTesting
   ApiClient.withTestAdapter({
@@ -31,23 +33,28 @@ final class ApiClient {
     required AuthorizeRequest authorize,
     required HttpClientAdapter adapter,
     FailureReporter reportFailure = reportApiFailure,
-  }) : this._(config, authorize, reportFailure, adapter);
+  }) : this._(config, authorize, reportFailure, HostedAuth.disabled, adapter);
 
   ApiClient._(
     this._config,
     this._authorize,
     this._reportFailure,
+    this._hostedAuth,
     this._testAdapter,
   );
 
   final ApiConfig _config;
   final AuthorizeRequest _authorize;
   final FailureReporter _reportFailure;
+  final HostedAuth _hostedAuth;
   final HttpClientAdapter? _testAdapter;
   Dio? _dio;
   bool _closed = false;
 
-  Dio _createDio(HttpClientAdapter adapter) {
+  bool hasTransportFor(FoodSetuOperation operation) =>
+      _testAdapter != null || _hostedAuth.allows(operation);
+
+  Dio _createDio(HttpClientAdapter? adapter) {
     final dio = Dio(
       BaseOptions(
         connectTimeout: _config.connectTimeout,
@@ -59,7 +66,7 @@ final class ApiClient {
         headers: {'Accept': Headers.jsonContentType},
       ),
     );
-    dio.httpClientAdapter = adapter;
+    if (adapter != null) dio.httpClientAdapter = adapter;
     dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) {
@@ -90,18 +97,39 @@ final class ApiClient {
     required T Function(Object?) decode,
     Map<String, Object?>? body,
     CancelToken? cancelToken,
+  }) =>
+      _request(endpoint, decode: decode, body: body, cancelToken: cancelToken);
+
+  /// A stored candidate can prove its identity only through GET /me.
+  Future<T> verifyCandidate<T>({
+    required AuthorizeRequest authorize,
+    required T Function(Object?) decode,
+    required CancelToken cancelToken,
+  }) => _request(
+    FoodSetuEndpoint(FoodSetuOperation.me),
+    decode: decode,
+    cancelToken: cancelToken,
+    authorizeCandidate: authorize,
+  );
+
+  Future<T> _request<T>(
+    FoodSetuEndpoint endpoint, {
+    required T Function(Object?) decode,
+    Map<String, Object?>? body,
+    CancelToken? cancelToken,
+    AuthorizeRequest? authorizeCandidate,
   }) async {
     final operation = endpoint.operation;
     final cancellation = cancelToken ?? CancelToken();
+    final hosted = _hostedAuth.allows(operation);
+    final timer = hosted ? Stopwatch() : null;
     AuthorizedRequest? authorization;
     final T decoded;
     try {
       if (_closed || cancellation.isCancelled) {
         throw const AppFailure(FailureKind.cancelled);
       }
-      // Only isolated tests can supply transport during Phase 02.
-      final adapter = _testAdapter;
-      if (adapter == null) {
+      if (!hasTransportFor(operation)) {
         throw const AppFailure(FailureKind.networkDisabled);
       }
       final destination = endpoint.resolve(_config);
@@ -109,13 +137,14 @@ final class ApiClient {
         throw const AppFailure(FailureKind.invalidRequest);
       }
       if (!operation.public) {
-        authorization = _authorize(cancellation.cancel);
+        authorization = (authorizeCandidate ?? _authorize)(cancellation.cancel);
         if (authorization == null || !authorization.isCurrent) {
           throw const AppFailure(FailureKind.unauthorized);
         }
       }
 
-      final dio = _dio ??= _createDio(adapter);
+      final dio = _dio ??= _createDio(_testAdapter);
+      timer?.start();
       final response = await dio.requestUri<String>(
         destination,
         data: body,
@@ -135,19 +164,34 @@ final class ApiClient {
       if (status == null) throw const AppFailure(FailureKind.invalidResponse);
       if (status == 401) authorization?.expireSession();
       decoded = decodeApiResponse(operation, status, response.data, decode);
+      if (timer != null) {
+        reportHostedAuth(operation, timer, status: status);
+      }
     } on AppFailure catch (failure) {
-      _fail(failure, operation);
+      _fail(failure, operation, timer);
     } on DioException catch (exception) {
-      _fail(_normalizeTransport(exception), operation);
+      _fail(_normalizeTransport(exception), operation, timer);
     } catch (_) {
-      _fail(const AppFailure(FailureKind.unexpected), operation);
+      _fail(const AppFailure(FailureKind.unexpected), operation, timer);
     } finally {
       authorization?.release();
     }
     return decoded;
   }
 
-  Never _fail(AppFailure failure, FoodSetuOperation operation) {
+  Never _fail(
+    AppFailure failure,
+    FoodSetuOperation operation,
+    Stopwatch? timer,
+  ) {
+    if (timer?.isRunning == true) {
+      reportHostedAuth(
+        operation,
+        timer!,
+        status: failure.statusCode,
+        failure: failure.kind,
+      );
+    }
     if (failure.kind != FailureKind.cancelled) {
       _reportFailure(failure, operation);
     }

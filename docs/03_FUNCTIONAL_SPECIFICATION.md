@@ -8,6 +8,8 @@ Register with a trimmed name of 1–100 UTF-8 bytes, a 10-digit mobile string st
 
 Logout revokes the presented token. Clear the local session on 200 or 401. When server logout cannot be confirmed, offer retry or local sign-out. Explain that server-side token revocation remains unconfirmed before local sign-out. Clear local credentials and protected in-memory state, and stop polls and obsolete requests.
 
+Milestone 02 wires the forms to the documented operations. Authorized hosted testing includes owner-submitted registration in the Android debug authentication review. Registration success displays confirmation and returns to sign-in. Login and session restoration open the workspace for the role returned by FoodSetu. Invalid or expired credentials return to sign-in. Temporary verification failures preserve the candidate and show recovery. Credential-free previews retain separate routes and state.
+
 Block operational screens and actions while offline, including menu reads and management, order creation, queue and history access, and status updates. Hide previously loaded operational data. The proposed connectivity recovery view offers retry, connection feedback, and sign-out. Distinguish connectivity loss, backend unavailability, and authentication failure. Restore operational access only after connectivity and applicable session verification succeed, then refresh. Preserve secure account-bound drafts and unresolved submissions. There is no offline mutation queue.
 
 ## Menu

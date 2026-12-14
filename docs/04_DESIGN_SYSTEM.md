@@ -2,6 +2,10 @@
 
 The [K/fork artwork](../assets/branding/logo-reference.png) is approved. Preserve it. The presentation board guides preparation of separate transparent mark, wordmark, splash, and adaptive launcher foreground/background assets in Phase 01.
 
+## Approved visual direction
+
+Combine premium minimalist design and professional utility, with selected modern Bento elements where grouping improves clarity. Prioritize operational efficiency, visual consistency, accessible controls, and a polished appearance. Milestones 01 and 02 apply this direction to the startup handoff and registration states. The existing palette and workspace designs remain the baseline for review.
+
 ## Phase 03 palette review
 
 Light and dark themes are approved. All application color tokens, including the candidate values below, are provisional until the owner approves the palette. Review primary and secondary colors, backgrounds, surfaces, text, buttons, semantic statuses, borders, and interaction states in both themes. Verify WCAG AA contrast on actual component combinations, including 4.5:1 for normal text and 3:1 for qualifying large text. Support text and icon cues alongside status colors.
@@ -15,6 +19,14 @@ Light and dark themes are approved. All application color tokens, including the 
 | Order status | NEW blue, PREPARING amber `#B45309`, READY green, COMPLETED `#047857`, CANCELLED `#64748B`, REJECTED red |
 
 The assessment found that white on the candidate brand orange and the candidate secondary color on the dark surface fall short for normal text. Review those pairings with the rest of the palette before selecting component colors.
+
+## Startup and loading
+
+The startup sequence pairs the approved logo with “WELCOME TO”, a two-tone KitchenFlow wordmark, and the existing tagline. Android and Flutter present the same centered mark on matching light and dark surfaces.
+
+The owner approved a 2,250 ms target for the Android presentation from Flutter's first rasterized frame when session initialization finishes within 2,000 ms. Keep the shared mark in place for 300 ms, bring in the welcome text from 300 to 750 ms, and hold the complete welcome through 2,000 ms. Fade to the prepared destination over 250 ms once session initialization finishes. If verification is still pending, retain the welcome and show Pulse until it returns a result. Reduced motion presents a static welcome for 750 ms before a direct handoff when ready. On Web, remove the branded startup surface on Flutter's first frame.
+
+KitchenFlow Pulse uses five rounded orange bars, staggered motion, and an accessible contextual message. Use the static five-bar shape when reduced motion is enabled. Show compact Pulse inside an active form button and during sign-out or startup session verification on its corresponding surface. End loading when the operation settles. Use skeletons for future initial lists and non-blocking indicators for future background refreshes.
 
 ## Components and layouts
 

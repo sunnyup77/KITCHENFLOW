@@ -2,11 +2,12 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 enum PrototypeRoute {
-  welcome('/'),
   signIn('/login'),
   register('/register'),
   demo('/demo'),
-  workspace('/workspace');
+  workspace('/workspace'),
+  staff('/staff'),
+  sessionRecovery('/session-recovery');
 
   const PrototypeRoute(this.path);
 

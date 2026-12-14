@@ -1,13 +1,20 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../errors/app_failure.dart';
+import '../logging/app_diagnostics.dart';
 import '../network/api_client.dart';
+import 'android_session_store.dart';
 import 'session_state.dart';
 import 'session_store.dart';
 
-final sessionStoreProvider = Provider<SessionStore?>((ref) => null);
+final sessionStoreProvider = Provider<SessionStore?>(
+  (ref) => !kIsWeb && defaultTargetPlatform == TargetPlatform.android
+      ? const AndroidSessionStore()
+      : null,
+);
 final sessionClockProvider = Provider<DateTime Function()>(
   (ref) => DateTime.now,
 );
@@ -25,6 +32,7 @@ final class SessionController extends Notifier<SessionState> {
   final _pending = <Object, void Function()>{};
   Future<void> _storageTail = Future<void>.value();
   SessionCredential? _credential;
+  SessionCandidate? _restoring;
   Timer? _expiry;
   int _generation = 0;
   bool _cleanupRequired = false;
@@ -50,7 +58,9 @@ final class SessionController extends Notifier<SessionState> {
     if (_cleanupRequired) throw const AppFailure(FailureKind.storage);
     final generation = beginVerification();
     try {
+      final storage = captureStartupTimings ? (Stopwatch()..start()) : null;
       final candidate = await _withStorage((store) => store.read());
+      if (storage != null) reportStartupTiming('secure_storage_read', storage);
       if (!_isCurrent(generation)) return null;
       if (_cleanupRequired) throw const AppFailure(FailureKind.storage);
       if (candidate == null) {
@@ -61,18 +71,18 @@ final class SessionController extends Notifier<SessionState> {
         await _endSession(SessionStatus.expired);
         return null;
       }
-      return SessionCandidate(generation, candidate);
+      return _restoring = SessionCandidate(generation, candidate);
     } on AppFailure catch (error) {
       verificationUnavailable(generation, error);
       rethrow;
     }
   }
 
-  // Only a future authentication service can call this after verified identity.
   Future<void> acceptVerified({
     required int verificationGeneration,
     required int accountId,
     required SessionCredential credential,
+    StaffRole? role,
   }) async {
     if (!_isCurrent(verificationGeneration) ||
         state.status != SessionStatus.unverified) {
@@ -92,7 +102,14 @@ final class SessionController extends Notifier<SessionState> {
     try {
       await _withStorage((store) async {
         if (!_isCurrent(generation)) return;
-        await store.write(credential);
+        try {
+          await store.write(credential);
+        } catch (_) {
+          _cleanupRequired = true;
+          await store.delete();
+          _cleanupRequired = false;
+          rethrow;
+        }
         if (!_isCurrent(generation)) {
           // No newer write can start until this obsolete write is removed.
           try {
@@ -121,6 +138,7 @@ final class SessionController extends Notifier<SessionState> {
       status: SessionStatus.verified,
       generation: generation,
       accountId: accountId,
+      role: role,
     );
   }
 
@@ -146,6 +164,40 @@ final class SessionController extends Notifier<SessionState> {
       () => _expire(generation, endingRequest: request),
       () => _pending.remove(request),
     );
+  }
+
+  /// Only the API client's candidate verification request may use this grant.
+  AuthorizedRequest? authorizeCandidate(
+    SessionCandidate candidate,
+    void Function() cancel,
+  ) {
+    bool canVerify() =>
+        identical(_restoring, candidate) &&
+        _isCurrent(candidate.generation) &&
+        state.status == SessionStatus.unverified &&
+        !_hasExpired(candidate.credential);
+    if (!canVerify()) return null;
+
+    final request = Object();
+    _pending[request] = cancel;
+    return _SessionRequest(
+      candidate.credential.token,
+      canVerify,
+      () {}, // The caller awaits cleanup after a 401.
+      () => _pending.remove(request),
+    );
+  }
+
+  Future<void> rejectCandidate(SessionCandidate candidate) async {
+    if (identical(_restoring, candidate) && _isCurrent(candidate.generation)) {
+      await _endSession(SessionStatus.expired);
+    }
+  }
+
+  void cancelVerification() {
+    if (state.status == SessionStatus.unverified) {
+      _advance(SessionStatus.signedOut);
+    }
   }
 
   Future<void> signOut() => _endSession(SessionStatus.signedOut);
@@ -201,6 +253,7 @@ final class SessionController extends Notifier<SessionState> {
     _expiry?.cancel();
     _expiry = null;
     _credential = null;
+    _restoring = null;
     final cancellations = _pending.values.toList();
     _pending.clear();
     for (final cancel in cancellations) {

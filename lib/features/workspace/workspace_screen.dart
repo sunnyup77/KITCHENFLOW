@@ -1,9 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/prototype_session.dart';
-import '../../app/router/prototype_route.dart';
 import '../../app/theme_mode_provider.dart';
+import '../../core/session/session_state.dart';
 import '../../design/prototype_components.dart';
 import '../../design/prototype_theme.dart';
 
@@ -39,9 +38,16 @@ enum _Destination {
 }
 
 class WorkspaceScreen extends ConsumerStatefulWidget {
-  const WorkspaceScreen({super.key, required this.role});
+  const WorkspaceScreen({
+    super.key,
+    required this.role,
+    required this.onSignOut,
+    this.isDemo = false,
+  });
 
-  final PrototypeRole role;
+  final StaffRole role;
+  final VoidCallback onSignOut;
+  final bool isDemo;
 
   @override
   ConsumerState<WorkspaceScreen> createState() => _WorkspaceScreenState();
@@ -51,13 +57,13 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
   int _selectedIndex = 0;
 
   List<_Destination> get _destinations => switch (widget.role) {
-    PrototypeRole.orderTaker => const [
+    StaffRole.orderTaker => const [
       _Destination.home,
       _Destination.orders,
       _Destination.menu,
       _Destination.profile,
     ],
-    PrototypeRole.chef => const [
+    StaffRole.chef => const [
       _Destination.kitchen,
       _Destination.history,
       _Destination.profile,
@@ -65,11 +71,6 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
   };
 
   void _select(int index) => setState(() => _selectedIndex = index);
-
-  void _signOut() {
-    ref.read(prototypeSessionProvider.notifier).signOut();
-    PrototypeRoute.signIn.replaceStack(context);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -86,7 +87,7 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
           ),
           IconButton(
             tooltip: 'Log out',
-            onPressed: _signOut,
+            onPressed: widget.onSignOut,
             icon: const Icon(Icons.logout),
           ),
           const SizedBox(width: LayoutTokens.tight),
@@ -113,8 +114,9 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
             Expanded(
               child: _WorkspaceContent(
                 role: widget.role,
+                isDemo: widget.isDemo,
                 destination: destination,
-                onSignOut: _signOut,
+                onSignOut: widget.onSignOut,
               ),
             ),
           ],
@@ -140,11 +142,13 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
 class _WorkspaceContent extends StatelessWidget {
   const _WorkspaceContent({
     required this.role,
+    required this.isDemo,
     required this.destination,
     required this.onSignOut,
   });
 
-  final PrototypeRole role;
+  final StaffRole role;
+  final bool isDemo;
   final _Destination destination;
   final VoidCallback onSignOut;
 
@@ -163,7 +167,7 @@ class _WorkspaceContent extends StatelessWidget {
               Align(
                 alignment: Alignment.centerLeft,
                 child: PrototypeStatus(
-                  label: '${role.label} demo',
+                  label: isDemo ? '${role.label} demo' : role.label,
                   tone: StatusTone.success,
                 ),
               ),
@@ -182,12 +186,14 @@ class _WorkspaceContent extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Demo session',
+                            isDemo ? 'Demo session' : 'Signed in',
                             style: theme.textTheme.titleLarge,
                           ),
                           const SizedBox(height: LayoutTokens.tight),
-                          const Text(
-                            'Your role is kept in this tab until you log out or reload.',
+                          Text(
+                            isDemo
+                                ? 'Your role is kept in this tab until you log out or reload.'
+                                : 'Your workspace access is assigned by FoodSetu.',
                           ),
                           const SizedBox(height: LayoutTokens.large),
                           OutlinedButton.icon(
