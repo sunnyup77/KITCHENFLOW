@@ -142,7 +142,7 @@ void main() {
       find.text('Service access is unavailable in this build.'),
       findsOneWidget,
     );
-    expect(find.text('Order Taker demo'), findsNothing);
+    expect(find.byType(NavigationBar), findsNothing);
   });
 
   testWidgets('registration scrolls with a keyboard on a small viewport', (

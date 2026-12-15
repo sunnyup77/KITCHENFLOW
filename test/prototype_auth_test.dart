@@ -4,54 +4,79 @@ import 'package:kitchenflow/design/sliding_segmented_control.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'auth_fixture.dart';
+import 'core/auth_flow_test.dart' show loginResponse;
+import 'core/fake_session_store.dart';
+import 'core/fake_transport.dart';
 
 void main() {
-  Future<void> openSignIn(WidgetTester tester, Size size) async {
+  Future<void> openSignIn(
+    WidgetTester tester,
+    Size size, {
+    StaffRole? serverRole,
+  }) async {
     await tester.binding.setSurfaceSize(size);
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(authFixtureApp());
+    await tester.pumpWidget(
+      serverRole == null
+          ? authFixtureApp()
+          : authFixtureApp(
+              store: TestStore(),
+              transport: FakeTransport(
+                (request) => request.uri.path.endsWith('/login')
+                    ? loginResponse(serverRole, 'a')
+                    : success(null),
+              ),
+            ),
+    );
     await settleStartup(tester);
   }
 
-  testWidgets('demo role entry, mobile destinations, and logout', (
+  Future<void> signIn(WidgetTester tester) async {
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), '9000000000');
+    await tester.enterText(fields.at(1), 'fixture password');
+    await press(tester, find.widgetWithText(FilledButton, 'Sign in'));
+  }
+
+  testWidgets('authenticated Order Taker mobile destinations and logout', (
     tester,
   ) async {
-    await openSignIn(tester, const Size(390, 844));
-    await press(tester, find.text('Explore demo'));
-    await press(tester, find.text('Enter as Order Taker'));
+    await openSignIn(
+      tester,
+      const Size(390, 844),
+      serverRole: StaffRole.orderTaker,
+    );
+    await signIn(tester);
 
-    expect(find.text('Order Taker demo'), findsOneWidget);
+    expect(find.text('Order Taker'), findsOneWidget);
     expect(find.text('Home preview'), findsOneWidget);
     await press(tester, find.text('Orders'));
     expect(find.text('Orders preview'), findsOneWidget);
     await press(tester, find.text('Menu'));
     expect(find.text('Menu preview'), findsOneWidget);
     await press(tester, find.text('Profile'));
-    expect(find.text('Demo session'), findsOneWidget);
+    expect(find.text('Signed in'), findsOneWidget);
     await press(tester, find.widgetWithText(OutlinedButton, 'Log out'));
 
-    expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
+    final signInButton = find.widgetWithText(FilledButton, 'Sign in');
+    expect(signInButton, findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
-    expect(
-      Navigator.of(tester.element(find.text('Explore demo'))).canPop(),
-      isFalse,
-    );
+    expect(Navigator.of(tester.element(signInButton)).canPop(), isFalse);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('Chef navigation uses a rail on tablets and can toggle theme', (
     tester,
   ) async {
-    await openSignIn(tester, const Size(820, 1080));
+    await openSignIn(tester, const Size(820, 1080), serverRole: StaffRole.chef);
     await press(tester, find.byTooltip('Switch to dark theme'));
     expect(
       tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
       ThemeMode.dark,
     );
 
-    await press(tester, find.text('Explore demo'));
-    await press(tester, find.text('Enter as Chef'));
-    expect(find.text('Chef demo'), findsOneWidget);
+    await signIn(tester);
+    expect(find.text('Chef'), findsOneWidget);
     expect(find.text('Kitchen preview'), findsOneWidget);
     expect(find.byType(NavigationRail), findsOneWidget);
     expect(find.text('Menu'), findsNothing);
@@ -70,6 +95,7 @@ void main() {
 
   testWidgets('sign-in validates and reveals a password', (tester) async {
     await openSignIn(tester, const Size(390, 844));
+    expect(find.text('Explore demo'), findsNothing);
     final signIn = find.widgetWithText(FilledButton, 'Sign in');
     await press(tester, signIn);
     expect(

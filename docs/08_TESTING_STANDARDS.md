@@ -31,4 +31,6 @@ The owner authorized the existing hosted service as the environment for manual A
 
 At Milestone 02 closure, the owner accepted the manual Motorola startup, registration, and login checks. A signed-in cold launch returned HTTP 200 from `GET /me` and opened the assigned workspace. The final suite passed all 78 tests, and the Android debug and profile builds succeeded. Phase 04 retains the production authentication acceptance checks above, including independent logout-token revocation verification.
 
+Milestone 03 checks signed-out direct navigation to the former demo URLs and the protected staff URL. Test role-specific navigation and logout with verified sessions supplied by isolated API and storage fixtures.
+
 Use a pinned compatible SDK in CI. Run `flutter pub get`, `dart format --output=none --set-exit-if-changed .`, `flutter analyze`, and `flutter test` when the app exists. Run authorized integration tests as the environment allows. For profile/release tests, record OS, device, build mode, sample count, and metrics. Agree regression thresholds before release. Report unrun checks and unresolved critical defects. Each exit gate requires owner approval and a reviewed checkpoint.

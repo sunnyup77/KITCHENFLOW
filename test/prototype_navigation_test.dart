@@ -1,31 +1,33 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kitchenflow/app/kitchenflow_app.dart';
-import 'package:kitchenflow/app/prototype_session.dart';
 import 'package:kitchenflow/app/router/app_router.dart';
-import 'package:kitchenflow/app/theme_mode_provider.dart';
+import 'package:kitchenflow/features/workspace/workspace_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'auth_fixture.dart';
 
 void main() {
-  test('theme and demo role remain independent', () {
-    final container = ProviderContainer.test();
-    final session = container.read(prototypeSessionProvider.notifier);
-    final theme = container.read(themeModeProvider.notifier);
+  testWidgets('removed demo and unknown routes recover safely', (tester) async {
+    await tester.pumpWidget(authFixtureApp());
+    await settleStartup(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(KitchenFlowApp)),
+    );
+    final router = container.read(appRouterProvider);
 
-    theme.toggle();
-    session.enter(PrototypeRole.chef);
-    expect(container.read(themeModeProvider), ThemeMode.dark);
-    theme.toggle();
-    expect(container.read(prototypeSessionProvider), PrototypeRole.chef);
-    theme.toggle();
-    session.signOut();
-    expect(container.read(prototypeSessionProvider), isNull);
-    expect(container.read(themeModeProvider), ThemeMode.dark);
+    for (final path in ['/demo', '/workspace', '/unknown']) {
+      router.go(path);
+      await tester.pumpAndSettle();
+      expect(find.text('Page unavailable'), findsOneWidget, reason: path);
+      expect(find.byType(WorkspaceScreen), findsNothing, reason: path);
+      await tester.tap(find.text('Go to sign in'));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
+    }
   });
 
-  testWidgets('direct workspace access and unknown routes recover safely', (
+  testWidgets('signed-out users cannot open the staff workspace directly', (
     tester,
   ) async {
     await tester.pumpWidget(authFixtureApp());
@@ -35,22 +37,14 @@ void main() {
     );
     final router = container.read(appRouterProvider);
 
-    router.go('/workspace');
+    router.go('/staff');
     await tester.pumpAndSettle();
-    expect(find.text('Demo session ended'), findsOneWidget);
-    await tester.tap(find.text('Go to sign in'));
-    await tester.pumpAndSettle();
-    expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
-
-    router.go('/unknown');
-    await tester.pumpAndSettle();
-    expect(find.text('Page unavailable'), findsOneWidget);
-    await tester.tap(find.text('Go to sign in'));
-    await tester.pumpAndSettle();
+    expect(router.routeInformationProvider.value.uri.path, '/login');
+    expect(find.byType(WorkspaceScreen), findsNothing);
     expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
   });
 
-  testWidgets('platform back restores the previous preview screen', (
+  testWidgets('platform back from registration returns to sign-in', (
     tester,
   ) async {
     await tester.pumpWidget(authFixtureApp());
@@ -62,7 +56,7 @@ void main() {
 
     expect(await tester.binding.handlePopRoute(), isTrue);
     await tester.pumpAndSettle();
-    expect(find.text('Explore demo'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
 
     expect(await tester.binding.handlePopRoute(), isFalse);
     await tester.pumpAndSettle();

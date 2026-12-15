@@ -2,7 +2,17 @@
 
 **Latest completed phase** — Phase 02, Core Application Foundation.
 
-**Current phase** — Phase 03, Design System. Milestones 01 and 02 are complete and owner-approved. Milestone 03 awaits separate owner authorization.
+**Current phase** — Phase 03, Design System. Milestones 01 through 03 are complete and owner-approved. Milestone 04 awaits separate authorization.
+
+## 2026-12-15 Phase 03 Milestone 03 closure
+
+- Removed the Explore demo button, the credential-free role picker and provider, and the demo routes. Signed-out visits to the former URLs show unavailable-page recovery. Direct staff workspace access requires a verified session and server-assigned role.
+- Preserved authenticated workspace navigation and the shared light and dark design. Test fixtures cover role-specific navigation, sign-out, and guarded routes. See D34 in the [decision log](11_DECISION_LOG.md).
+- Dart formatting and Flutter analysis passed. All 78 automated tests passed. The ARM64 Android debug APK and Web build succeeded. Chrome at 390 and 1280 logical pixels verified sign-in, registration, theme switching, browser Back, and route protection. It recorded no uncaught errors or external requests.
+- Installed the Android review APK over the existing app on the Motorola Edge 50 Fusion and verified the installed checksum and cold launch. The launch check found no fatal or unhandled error markers.
+- The owner confirmed all six manual acceptance checks on the Motorola Edge 50 Fusion, including existing login, server-assigned role navigation, access to the registration screen, and unchanged startup behavior. The owner approved Milestone 03 closure and authorized one local checkpoint. See D35 in the [decision log](11_DECISION_LOG.md).
+- At closure, Dart formatting was clean across 65 files, Flutter analysis found no issues, and all 78 automated tests passed. Git whitespace and protected-file checks passed.
+- Order Taker Home, Orders, and Menu and Chef Kitchen and History still display placeholders behind the verified-session guard. Profile displays session status and offers logout. Live Web authentication, live menu and order integration, and production authentication acceptance retain their existing gates.
 
 ## 2026-12-14 Phase 03 Milestones 01 and 02 closure
 
@@ -125,7 +135,7 @@ Documentation checks passed for the approved change scope, relative links, origi
 
 ## Open gates
 
-- Await separate owner authorization for Phase 03 Milestone 03 or any subsequent phase. Full Order Taker and Chef workflows remain gated.
+- Await separate authorization for Milestone 04 or any subsequent phase. Full Order Taker and Chef workflows remain gated.
 - See [known issues](12_KNOWN_ISSUES.md) for company authorization, platform readiness, application identity, production assets, backend and staging dependencies, table rules, retention policy, palette, and release decisions.
 
 Update future checkpoints with the date, task, changed files, checks and actual results, blockers, next authorized action, and commit ID if authorized.

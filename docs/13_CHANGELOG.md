@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 03 Milestone 03 completed and owner-approved — 2026-12-15
+
+- Removed Explore demo, the credential-free role picker, the demo session provider, and the former demo routes. Sign-in keeps Create account as its secondary action.
+- Kept shared workspace components and both themes. Staff workspaces require a verified FoodSetu session and use its assigned role. Isolated fixtures exercise both authenticated roles, logout, and navigation protection.
+- The owner passed all six manual acceptance checks on the Motorola Edge 50 Fusion, including existing login, role navigation, registration screen access, and unchanged startup. Authenticated workspace placeholders remain in place for later workflow milestones.
+
 ## Phase 03 Milestones 01 and 02 completed — 2026-12-14
 
 - The owner personally verified KitchenFlow on the Motorola Edge 50 Fusion and approved both milestones and the local checkpoint. Manual live registration and login passed. A signed-in cold launch verified the stored session through `GET /me` and opened the assigned workspace.

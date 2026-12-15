@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/prototype_session.dart';
 import '../../app/router/prototype_route.dart';
 import '../../core/session/session_controller.dart';
 import '../../core/session/session_state.dart';
@@ -45,7 +44,6 @@ class _CredentialsScreenState extends ConsumerState<CredentialsScreen> {
       return;
     }
     FocusScope.of(context).unfocus();
-    ref.read(prototypeSessionProvider.notifier).signOut();
     final auth = ref.read(authControllerProvider.notifier);
     final submission = auth.signIn((
       mobile: _mobile.text,
@@ -143,10 +141,6 @@ class _CredentialsScreenState extends ConsumerState<CredentialsScreen> {
             ),
           ),
           const SizedBox(height: LayoutTokens.small),
-          OutlinedButton(
-            onPressed: busy ? null : () => PrototypeRoute.demo.open(context),
-            child: const Text('Explore demo'),
-          ),
           TextButton(
             onPressed: busy
                 ? null

@@ -6,9 +6,9 @@ KitchenFlow is one Android-first Flutter application for restaurant order takers
 
 ## Project status
 
-Phase 03 Milestones 01 and 02 are complete and owner-approved. They cover the branded startup, KitchenFlow Pulse, and early FoodSetu authentication with encrypted Android session storage. The owner verified startup, registration, and sign-in on the Motorola Edge 50 Fusion. Hosted registration, login, session verification, and logout are authorized in an opt-in Android debug review build. Phase 03 Milestone 03 and the remaining Phase 04 acceptance work await separate authorization.
+Phase 03 Milestones 01 through 03 are complete and owner-approved. They cover branded startup, KitchenFlow Pulse, early FoodSetu authentication with encrypted Android session storage, and removal of credential-free demo access. Hosted registration, login, session verification, and logout are authorized in an opt-in Android debug review build. Milestone 04 and the remaining Phase 04 acceptance work require separate authorization.
 
-Android is the production target and Web supports design review through a separately identified role preview. The temporary Android application ID is `com.example.kitchenflow` and the minimum Android version is API 24. See [project progress](docs/10_PROJECT_PROGRESS.md) and [known issues](docs/12_KNOWN_ISSUES.md) for verification results and approval gates.
+Android is the production target. Web supports design review of sign-in and registration in both themes. Staff workspaces require a verified session, and live Web authentication remains disabled. The temporary Android application ID is `com.example.kitchenflow` and the minimum Android version is API 24. See [project progress](docs/10_PROJECT_PROGRESS.md) and [known issues](docs/12_KNOWN_ISSUES.md) for verification results and approval gates.
 
 Company authorization is required before storing or sharing FoodSetu API materials and branding through GitHub. Keep the materials private pending authorization. Keep credentials, populated Postman environments, and signing material out of Git. Keep API fixtures and test doubles in isolated automated tests. Live integration beyond the approved hosted Android authentication review requires authorized staging and test accounts.
 

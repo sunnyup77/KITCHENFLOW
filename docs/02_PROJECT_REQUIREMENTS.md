@@ -6,11 +6,11 @@ KitchenFlow is an internal restaurant order-taking and kitchen management app ba
 
 The owner approved a Flutter Web prototype for early design feedback and then verified native Android. Android is the primary production target. Web remains supported for development previews and design verification.
 
-Functional registration, sign-in, staff identity and profile, menu management, dashboard totals, order creation and management, kitchen workflows, history, and logout will use FoodSetu. Dashboard counts must come from documented server data and identify incomplete counts. The existing role demo remains an isolated, explicitly identified development preview until the real flows replace it. Keep fictional credentials, substitute API responses, and business fixtures in isolated automated tests. Live integration requires authorized staging and separate approval for live mutations.
+Functional registration, sign-in, staff identity and profile, menu management, dashboard totals, order creation and management, kitchen workflows, history, and logout will use FoodSetu. Dashboard counts must come from documented server data and identify incomplete counts. Keep fictional credentials, substitute API responses, and business fixtures in isolated automated tests. Live integration requires authorized staging and separate approval for live mutations.
 
 Prototype checks cover interaction and design feedback. Android readiness, integration, security, and release acceptance remain governed by the [production roadmap](07_DEVELOPMENT_ROADMAP.md) and the [Master Prompt](01_MASTER_PROMPT.md).
 
-Phase 03 Milestone 02 brings registration, sign-in, session verification, sign-out, and Android encrypted credential storage forward from Phase 04. Authentication uses documented FoodSetu operations. Automated tests use isolated adapters, and the owner approved manual Android authentication review against the hosted service, including owner-submitted registration. The credential-free role preview stays separate from staff sign-in. Authenticated Web access requires separate approval.
+Phase 03 Milestone 02 brings registration, sign-in, session verification, sign-out, and Android encrypted credential storage forward from Phase 04. Authentication uses documented FoodSetu operations. Automated tests use isolated adapters, and the owner approved manual Android authentication review against the hosted service, including owner-submitted registration. Milestone 03 removes credential-free role access. Staff workspaces require a verified session and use the role assigned by FoodSetu. Authenticated Web access requires separate approval.
 
 ## Approved product requirements
 

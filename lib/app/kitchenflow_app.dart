@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import '../core/session/session_controller.dart';
 import '../design/prototype_theme.dart';
 import '../features/auth/auth_controller.dart';
-import 'prototype_session.dart';
 import 'router/app_router.dart';
 import 'startup_transition.dart';
 import 'theme_mode_provider.dart';
@@ -38,11 +37,6 @@ class _KitchenFlowAppState extends ConsumerState<KitchenFlowApp> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(productionSessionProvider, (_, session) {
-      if (session.isVerified) {
-        ref.read(prototypeSessionProvider.notifier).signOut();
-      }
-    });
     final status = ref.watch(authControllerProvider);
     final verifying = _starting || status.isBusy(AuthAction.restore);
     return MaterialApp.router(

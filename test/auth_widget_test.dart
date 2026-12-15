@@ -4,7 +4,6 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kitchenflow/app/kitchenflow_app.dart';
-import 'package:kitchenflow/app/prototype_session.dart';
 import 'package:kitchenflow/app/router/app_router.dart';
 import 'package:kitchenflow/core/session/session_controller.dart';
 import 'package:kitchenflow/core/session/session_state.dart';
@@ -46,10 +45,10 @@ void main() {
       await press(tester, find.widgetWithText(FilledButton, 'Sign in'));
 
       expect(find.text('Kitchen preview'), findsOneWidget);
-      expect(find.text('Chef demo'), findsNothing);
+      expect(find.text('Chef'), findsOneWidget);
       expect(find.text('Menu'), findsNothing);
       final providers = container(tester);
-      expect(providers.read(prototypeSessionProvider), isNull);
+      expect(providers.read(productionSessionProvider).isVerified, isTrue);
       final router = providers.read(appRouterProvider);
       expect(router.routeInformationProvider.value.uri.path, '/staff');
 

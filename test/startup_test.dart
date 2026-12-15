@@ -184,7 +184,7 @@ void main() {
       expect(mark, findsNothing);
       expect(find.byType(KitchenFlowPulse), findsNothing);
       expect(find.text('Kitchen preview'), findsOneWidget);
-      expect(find.text('Chef demo'), findsNothing);
+      expect(find.text('Chef'), findsOneWidget);
     },
   );
 

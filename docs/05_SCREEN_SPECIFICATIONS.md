@@ -5,15 +5,19 @@ Route guards apply to direct navigation and back-stack restoration. Operational 
 ## Phase 03 Milestone 01 preview
 
 - Startup resolves automatically to sign-in. Web shows the approved brand while Flutter loads and hands off at the first rendered frame. Android uses its native launch icon and a short Flutter name and tagline handoff on a matching surface. Reduced motion skips the handoff animation. Startup adds no entry to the Back stack. Browser refresh and direct preview routes retain their route behavior.
-- Registration starts neutral with no role selected. Editing and leaving an invalid field reveals its message. Changing the role alone leaves unrelated fields neutral. The demo submit button becomes available when every local rule passes and disables again if an input becomes invalid.
+- Registration starts neutral with no role selected. Editing and leaving an invalid field reveals its message. Changing the role alone leaves unrelated fields neutral. Create account becomes available when every local rule passes and disables again if an input becomes invalid.
 - Registration validates the trimmed name and invite at 1–100 UTF-8 bytes, an exact ten-digit mobile number starting with 6–9, and an untrimmed 8–72 UTF-8-byte password without NUL. Password confirmation stays local. The invitation rules check shape only. FoodSetu determines whether an invitation is authorized when live registration is implemented.
 - At the Milestone 01 checkpoint the authentication screens retained development-only preview access. The next section records the authentication changes brought forward from Phase 04.
 
 ## Phase 03 Milestone 02
 
 - Show the approved logo, welcome text, two-tone wordmark, and tagline during startup. On Android, preserve the logo position and size as the matching Flutter surface takes over. The approved Flutter presentation targets 2,250 ms when verification finishes within 2,000 ms. Startup work runs concurrently and Pulse appears during genuine pending work. Use a light or dark surface and a shorter static presentation for reduced motion. Route to the server-assigned workspace after verification, sign-in when signed out or expired, and recovery when a stored candidate cannot be verified.
-- Keep the approved registration form and interaction-based validation. Registration success returns to sign-in with confirmation. Sign-in uses the verified server role. While an authentication request is pending, show KitchenFlow Pulse and lock repeated submission. Keep credential-free role previews separate.
+- Keep the approved registration form and interaction-based validation. Registration success returns to sign-in with confirmation. Sign-in uses the verified server role. While an authentication request is pending, show KitchenFlow Pulse and lock repeated submission.
 - On unsuccessful server logout or session verification, explain the limitation before offering local sign-out. Clear credentials and protected state on successful cleanup. The approved hosted authentication review uses an opt-in Android debug build. Create account is enabled when the locally validated fields and explicit role are complete, and it is disabled while a submission is pending. Authenticated Web access remains gated.
+
+## Phase 03 Milestone 03
+
+- Sign in is the primary action and Create account is the secondary action. The former demo links display the unavailable-page recovery when signed out.
 
 | ID | Screen | Content and interaction |
 |---|---|---|

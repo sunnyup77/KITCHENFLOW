@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kitchenflow/app/prototype_session.dart';
 import 'package:kitchenflow/core/config/api_config.dart';
 import 'package:kitchenflow/core/errors/app_failure.dart';
 import 'package:kitchenflow/core/network/api_client.dart';
@@ -76,8 +75,7 @@ void main() {
     },
   );
 
-  test('demo selection does not authorize production requests', () async {
-    container.read(prototypeSessionProvider.notifier).enter(PrototypeRole.chef);
+  test('signed-out sessions and default transport cannot authorize', () async {
     expect(current().status, SessionStatus.signedOut);
     expect(session.authorize(() {}), isNull);
     final config = ApiConfig(connectTimeout: const Duration(seconds: 3));

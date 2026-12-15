@@ -42,12 +42,10 @@ class WorkspaceScreen extends ConsumerStatefulWidget {
     super.key,
     required this.role,
     required this.onSignOut,
-    this.isDemo = false,
   });
 
   final StaffRole role;
   final VoidCallback onSignOut;
-  final bool isDemo;
 
   @override
   ConsumerState<WorkspaceScreen> createState() => _WorkspaceScreenState();
@@ -114,7 +112,6 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
             Expanded(
               child: _WorkspaceContent(
                 role: widget.role,
-                isDemo: widget.isDemo,
                 destination: destination,
                 onSignOut: widget.onSignOut,
               ),
@@ -142,13 +139,11 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
 class _WorkspaceContent extends StatelessWidget {
   const _WorkspaceContent({
     required this.role,
-    required this.isDemo,
     required this.destination,
     required this.onSignOut,
   });
 
   final StaffRole role;
-  final bool isDemo;
   final _Destination destination;
   final VoidCallback onSignOut;
 
@@ -167,7 +162,7 @@ class _WorkspaceContent extends StatelessWidget {
               Align(
                 alignment: Alignment.centerLeft,
                 child: PrototypeStatus(
-                  label: isDemo ? '${role.label} demo' : role.label,
+                  label: role.label,
                   tone: StatusTone.success,
                 ),
               ),
@@ -185,15 +180,10 @@ class _WorkspaceContent extends StatelessWidget {
                     ? Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            isDemo ? 'Demo session' : 'Signed in',
-                            style: theme.textTheme.titleLarge,
-                          ),
+                          Text('Signed in', style: theme.textTheme.titleLarge),
                           const SizedBox(height: LayoutTokens.tight),
-                          Text(
-                            isDemo
-                                ? 'Your role is kept in this tab until you log out or reload.'
-                                : 'Your workspace access is assigned by FoodSetu.',
+                          const Text(
+                            'Your workspace access is assigned by FoodSetu.',
                           ),
                           const SizedBox(height: LayoutTokens.large),
                           OutlinedButton.icon(

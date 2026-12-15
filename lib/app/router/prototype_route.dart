@@ -4,8 +4,6 @@ import 'package:go_router/go_router.dart';
 enum PrototypeRoute {
   signIn('/login'),
   register('/register'),
-  demo('/demo'),
-  workspace('/workspace'),
   staff('/staff'),
   sessionRecovery('/session-recovery');
 
