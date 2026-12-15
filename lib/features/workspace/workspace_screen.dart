@@ -7,6 +7,7 @@ import '../../core/session/session_state.dart';
 import '../../design/prototype_components.dart';
 import '../../design/prototype_theme.dart';
 import 'order_taker_home.dart';
+import 'order_taker_profile.dart';
 import 'workspace_header.dart';
 
 enum _Destination {
@@ -46,10 +47,12 @@ class WorkspaceScreen extends ConsumerStatefulWidget {
     required this.role,
     required this.onSignOut,
     this.displayName,
+    this.mobileNumber,
   });
 
   final StaffRole role;
   final String? displayName;
+  final String? mobileNumber;
   final VoidCallback onSignOut;
 
   @override
@@ -120,17 +123,24 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
               const VerticalDivider(width: 1),
             ],
             Expanded(
-              child: destination == _Destination.home
-                  ? OrderTakerHome(
-                      displayName: widget.displayName,
-                      role: widget.role,
-                      localDate: ref.read(sessionClockProvider)().toLocal(),
-                    )
-                  : _WorkspaceContent(
-                      role: widget.role,
-                      destination: destination,
-                      onSignOut: widget.onSignOut,
-                    ),
+              child: switch (destination) {
+                _Destination.home => OrderTakerHome(
+                  displayName: widget.displayName,
+                  role: widget.role,
+                  localDate: ref.read(sessionClockProvider)().toLocal(),
+                ),
+                _Destination.profile when orderTaker => OrderTakerProfile(
+                  displayName: widget.displayName,
+                  mobileNumber: widget.mobileNumber,
+                  role: widget.role,
+                  onSignOut: widget.onSignOut,
+                ),
+                _ => _WorkspaceContent(
+                  role: widget.role,
+                  destination: destination,
+                  onSignOut: widget.onSignOut,
+                ),
+              },
             ),
           ],
         ),

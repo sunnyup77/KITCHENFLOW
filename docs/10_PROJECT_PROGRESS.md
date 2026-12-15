@@ -2,7 +2,16 @@
 
 **Latest completed phase** — Phase 02, Core Application Foundation.
 
-**Current phase** — Phase 03, Design System. Milestones 01 through 03 and Milestone 04 Stage A are complete and owner-approved. The owner authorized Stage B after the Stage A checkpoint.
+**Current phase** — Phase 03, Design System. Milestones 01 through 03 and Milestone 04 Stages A and B are complete and owner-approved. The owner authorized Stage C after the Stage B checkpoint.
+
+## 2026-12-15 Phase 03 Milestone 04 Stage B
+
+- Started from the clean Stage A closure commit `ee857d8`. Added read-only Order Taker Profile, masked mobile with explicit reveal and hide, synchronized theme controls, installed Android version name, and logout confirmation. See D38 in the [decision log](11_DECISION_LOG.md).
+- Profile reads the existing verified session; opening it sends no identity request. Confirmation delegates to the existing logout implementation and recovery flow. Live logout remains owner-initiated. Stage C awaits separate authorization.
+- Dart formatting, Flutter analysis, all 93 automated tests, Git whitespace, and the Android debug and Web builds passed. The regular Web bundle passed signed-out checks at phone and desktop widths. The Flutter browser test iframe also stalled on a minimal fixture independent of KitchenFlow. A separate headless Chrome check verified Profile at both widths and produced light and dark screenshots using a synthetic identity.
+- Installed and checksum-verified the APK on the Motorola Edge 50 Fusion without clearing app data. The existing session restored via one authorized `GET /me` with HTTP 200. Verified Profile fields, mobile reveal and reset, both theme controls, the installed version, and dismissal of the logout dialog via Cancel and Android Back. The phone remained signed in with the number masked. No live logout or operational requests were made.
+- The owner subsequently confirmed all eight manual acceptance checks, including actual sign-out and subsequent sign-in, and approved the local Stage B checkpoint. Independent verification of server-side token revocation remains open. See D39 in the [decision log](11_DECISION_LOG.md).
+- The closure rerun passed Dart formatting, Flutter analysis, all 93 tests, Android debug and Web builds, and Git whitespace checks. The proposed checkpoint was reviewed for secrets, personal account data, and unrelated changes.
 
 ## 2026-12-15 Phase 03 Milestone 04 Stage A
 
@@ -145,7 +154,7 @@ Documentation checks passed for the approved change scope, relative links, origi
 
 ## Open gates
 
-- Stage B is authorized after the Stage A checkpoint. Stage C and subsequent work require separate authorization. Full Order Taker and Chef workflows remain gated.
+- Stage C is authorized after the Stage B checkpoint. Stage D and subsequent work require separate authorization. Full Order Taker and Chef workflows remain gated.
 - See [known issues](12_KNOWN_ISSUES.md) for company authorization, platform readiness, application identity, production assets, backend and staging dependencies, table rules, retention policy, palette, and release decisions.
 
 Update future checkpoints with the date, task, changed files, checks and actual results, blockers, next authorized action, and commit ID if authorized.

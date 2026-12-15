@@ -31,6 +31,7 @@ final class SessionState {
     this.accountId,
     this.role,
     this.displayName,
+    this.mobileNumber,
     this.failure,
   });
 
@@ -39,6 +40,7 @@ final class SessionState {
   final int? accountId;
   final StaffRole? role;
   final String? displayName;
+  final String? mobileNumber;
   final AppFailure? failure;
 
   bool get isVerified => status == SessionStatus.verified;

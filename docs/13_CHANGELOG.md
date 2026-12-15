@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 03 Milestone 04 Stage B completed and owner-approved — 2026-12-15
+
+- Added read-only Order Taker Profile with verified identity, initials, masked mobile, centralized Light and Dark selection, and installed Android version metadata.
+- Added Order Taker logout confirmation and retained the existing Pulse, retry, and local sign-out recovery. Profile reuses the verified session without an extra identity request.
+- The owner confirmed all eight manual acceptance checks, including actual sign-out and subsequent sign-in. Independent token revocation verification remains open.
+
 ## Phase 03 Milestone 04 Stage A completed and owner-approved — 2026-12-15
 
 - Added the branded Order Taker header, personalized Home, unavailable order dashboard, and themed navigation. Existing session verification supplies the name and role. No new endpoint was added.

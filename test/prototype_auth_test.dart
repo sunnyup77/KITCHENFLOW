@@ -55,8 +55,10 @@ void main() {
     await press(tester, find.text('Menu'));
     expect(find.text('Menu preview'), findsOneWidget);
     await press(tester, find.text('Profile'));
-    expect(find.text('Signed in'), findsOneWidget);
+    expect(find.text('Test Staff'), findsNWidgets(2));
+    expect(find.text('••••••0000'), findsOneWidget);
     await press(tester, find.widgetWithText(OutlinedButton, 'Log out'));
+    await press(tester, find.widgetWithText(FilledButton, 'Log out'));
 
     final signInButton = find.widgetWithText(FilledButton, 'Sign in');
     expect(signInButton, findsOneWidget);

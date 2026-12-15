@@ -84,6 +84,7 @@ final class SessionController extends Notifier<SessionState> {
     required SessionCredential credential,
     StaffRole? role,
     String? displayName,
+    String? mobileNumber,
   }) async {
     if (!_isCurrent(verificationGeneration) ||
         state.status != SessionStatus.unverified) {
@@ -141,6 +142,7 @@ final class SessionController extends Notifier<SessionState> {
       accountId: accountId,
       role: role,
       displayName: displayName,
+      mobileNumber: mobileNumber,
     );
   }
 

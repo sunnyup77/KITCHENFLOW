@@ -9,6 +9,8 @@ class ThemeModeController extends Notifier<ThemeMode> {
   @override
   ThemeMode build() => ThemeMode.system;
 
+  void setMode(ThemeMode mode) => state = mode;
+
   void toggle() {
     final isDark = switch (state) {
       ThemeMode.dark => true,
@@ -17,6 +19,6 @@ class ThemeModeController extends Notifier<ThemeMode> {
         WidgetsBinding.instance.platformDispatcher.platformBrightness ==
             Brightness.dark,
     };
-    state = isDark ? ThemeMode.light : ThemeMode.dark;
+    setMode(isDark ? ThemeMode.light : ThemeMode.dark);
   }
 }

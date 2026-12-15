@@ -99,6 +99,7 @@ class _StaffWorkspaceGate extends ConsumerWidget {
       key: ValueKey(session.generation),
       role: role,
       displayName: session.displayName,
+      mobileNumber: session.mobileNumber,
       onSignOut: auth.signOut,
     );
   }

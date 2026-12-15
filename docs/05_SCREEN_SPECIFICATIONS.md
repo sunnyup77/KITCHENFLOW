@@ -25,6 +25,12 @@ Route guards apply to direct navigation and back-stack restoration. Operational 
 - Dashboard shows New Order, New orders, Preparing orders, Ready orders, and Total active orders. While operational transport is disabled, explain that the order service is unavailable, disable New Order, and show an em dash for each count. When order creation is operational, make the whole New Order card a single interactive target.
 - Home, Orders, Menu, and Profile remain the only Order Taker destinations. Use bottom navigation on narrow screens and the rail on wide screens. Orders and Menu remain placeholders in Stage A, and the Chef workspace retains its existing design.
 
+## Phase 03 Milestone 04 Stage B
+
+- Order Taker Profile shows initials, the registered name, the masked mobile number, the server-assigned role, and a read-only FoodSetu account summary. Show and Hide are accessible, and leaving Profile or ending the session resets visibility.
+- Appearance uses the existing theme provider. Light and Dark selection follows the header toggle. About shows the app name, installed Android version name, and “Smart Orders. Smooth Kitchens.”
+- Confirm before logout. Cancel and Back return to Profile without issuing a request. Confirmation uses the existing Pulse, retry, and local sign-out flow. The Chef workspace retains its existing behavior.
+
 | ID | Screen | Content and interaction |
 |---|---|---|
 | COM-01 | Splash | Approved logo and session verification. Route by server-assigned role, to login, or to recovery. |

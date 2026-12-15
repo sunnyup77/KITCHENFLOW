@@ -28,7 +28,8 @@ Map<String, Object> identity(
   StaffRole role, {
   int id = 7,
   String name = 'Test Staff',
-}) => {'id': id, 'name': name, 'mobile': '9000000000', 'role': role.wireName};
+  String mobile = '9000000000',
+}) => {'id': id, 'name': name, 'mobile': mobile, 'role': role.wireName};
 
 ResponseBody loginResponse(StaffRole role, String marker, {int id = 7}) =>
     success({
