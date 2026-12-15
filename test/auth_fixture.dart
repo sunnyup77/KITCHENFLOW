@@ -8,24 +8,28 @@ import 'package:kitchenflow/core/session/session_store.dart';
 
 import 'core/fake_transport.dart';
 
-ProviderScope authFixtureApp({SessionStore? store, FakeTransport? transport}) =>
-    ProviderScope(
-      overrides: [
-        sessionStoreProvider.overrideWithValue(store),
-        if (transport != null)
-          apiClientProvider.overrideWith((ref) {
-            final client = ApiClient.withTestAdapter(
-              config: ref.read(apiConfigProvider),
-              authorize: ref.read(productionSessionProvider.notifier).authorize,
-              adapter: transport,
-              reportFailure: (_, _) {},
-            );
-            ref.onDispose(client.close);
-            return client;
-          }),
-      ],
-      child: const KitchenFlowApp(),
-    );
+ProviderScope authFixtureApp({
+  SessionStore? store,
+  FakeTransport? transport,
+  DateTime Function()? clock,
+}) => ProviderScope(
+  overrides: [
+    sessionStoreProvider.overrideWithValue(store),
+    if (clock != null) sessionClockProvider.overrideWithValue(clock),
+    if (transport != null)
+      apiClientProvider.overrideWith((ref) {
+        final client = ApiClient.withTestAdapter(
+          config: ref.read(apiConfigProvider),
+          authorize: ref.read(productionSessionProvider.notifier).authorize,
+          adapter: transport,
+          reportFailure: (_, _) {},
+        );
+        ref.onDispose(client.close);
+        return client;
+      }),
+  ],
+  child: const KitchenFlowApp(),
+);
 
 Future<void> settleStartup(WidgetTester tester) async {
   await tester.pump();

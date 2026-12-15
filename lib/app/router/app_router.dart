@@ -98,6 +98,7 @@ class _StaffWorkspaceGate extends ConsumerWidget {
     return WorkspaceScreen(
       key: ValueKey(session.generation),
       role: role,
+      displayName: session.displayName,
       onSignOut: auth.signOut,
     );
   }

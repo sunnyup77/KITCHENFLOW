@@ -2,7 +2,17 @@
 
 **Latest completed phase** — Phase 02, Core Application Foundation.
 
-**Current phase** — Phase 03, Design System. Milestones 01 through 03 are complete and owner-approved. Milestone 04 awaits separate authorization.
+**Current phase** — Phase 03, Design System. Milestones 01 through 03 and Milestone 04 Stage A are complete and owner-approved. The owner authorized Stage B after the Stage A checkpoint.
+
+## 2026-12-15 Phase 03 Milestone 04 Stage A
+
+- Started from the clean, owner-approved Milestone 03 checkpoint `dbcc020`. The owner approved the Order Taker workspace foundation and the revised future operational requirements. See D36 in the [decision log](11_DECISION_LOG.md).
+- Added the branded workspace header, verified first-name greeting and localized date, disabled New Order, four unavailable counts, and themed navigation. Profile retains logout and Orders and Menu remain placeholders.
+- Documented the menu grid and list, image-based interfaces and per-item image management, required table or takeaway reference in existing order notes, completion confirmation, menu authorization checks, and approved live test records. Image transport and all other operational integrations remain gated.
+- Dart formatting was clean across 68 files, Flutter analysis found no issues, and all 83 automated tests passed. The ARM64 Android review APK and Web build succeeded. Chrome verified the regular Web build at 390 and 1280 logical pixels, including signed-out route protection. The Flutter browser test runner stalled. A separate local presentation fixture verified the dashboard in Chrome at both widths without external requests.
+- Installed and checksum-verified the Android review APK on the Motorola Edge 50 Fusion. The owner signed in with an approved Order Taker account. Sanitized diagnostics recorded HTTP 200 for login and for the existing `GET /me` on cold restart. Verified the greeting, four unavailable counts, disabled New Order, both themes, four destinations, and Profile logout availability. The launch reported no fatal or unhandled app errors. Saved both Home captures in the ignored review build directory. No live menu, order, or image requests occurred.
+- The owner visually approved Stage A. The final refinement capitalizes the first grapheme of the greeting while preserving the registered name and full date format. New Order stays disabled. The owner approved one clickable card once order creation is operational. See D37 in the [decision log](11_DECISION_LOG.md).
+- Closure checks passed for Dart formatting, Flutter analysis, all 84 tests, the Android review APK, the Web build, and Git whitespace. The full diff review found only the intended Stage A changes and synthetic test inputs.
 
 ## 2026-12-15 Phase 03 Milestone 03 closure
 
@@ -135,7 +145,7 @@ Documentation checks passed for the approved change scope, relative links, origi
 
 ## Open gates
 
-- Await separate authorization for Milestone 04 or any subsequent phase. Full Order Taker and Chef workflows remain gated.
+- Stage B is authorized after the Stage A checkpoint. Stage C and subsequent work require separate authorization. Full Order Taker and Chef workflows remain gated.
 - See [known issues](12_KNOWN_ISSUES.md) for company authorization, platform readiness, application identity, production assets, backend and staging dependencies, table rules, retention policy, palette, and release decisions.
 
 Update future checkpoints with the date, task, changed files, checks and actual results, blockers, next authorized action, and commit ID if authorized.

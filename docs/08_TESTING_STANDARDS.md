@@ -33,4 +33,6 @@ At Milestone 02 closure, the owner accepted the manual Motorola startup, registr
 
 Milestone 03 checks signed-out direct navigation to the former demo URLs and the protected staff URL. Test role-specific navigation and logout with verified sessions supplied by isolated API and storage fixtures.
 
+Milestone 04 Stage A checks verified names from login and restoration, blank and Unicode greetings, a locale-formatted device date, responsive and reduced-motion navigation, and unavailable counts and actions in both themes. Verify authenticated dashboard layouts in isolated tests and verify signed-out behavior in the regular Web build. Live operational tests require approved test records. Add acceptance coverage for required table or takeaway notes, completion confirmation, menu editing permissions, and image behavior when the affected features and contracts are available.
+
 Use a pinned compatible SDK in CI. Run `flutter pub get`, `dart format --output=none --set-exit-if-changed .`, `flutter analyze`, and `flutter test` when the app exists. Run authorized integration tests as the environment allows. For profile/release tests, record OS, device, build mode, sample count, and metrics. Agree regression thresholds before release. Report unrun checks and unresolved critical defects. Each exit gate requires owner approval and a reviewed checkpoint.

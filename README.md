@@ -6,7 +6,7 @@ KitchenFlow is one Android-first Flutter application for restaurant order takers
 
 ## Project status
 
-Phase 03 Milestones 01 through 03 are complete and owner-approved. They cover branded startup, KitchenFlow Pulse, early FoodSetu authentication with encrypted Android session storage, and removal of credential-free demo access. Hosted registration, login, session verification, and logout are authorized in an opt-in Android debug review build. Milestone 04 and the remaining Phase 04 acceptance work require separate authorization.
+Phase 03 Milestones 01 through 03 are complete and owner-approved. They cover branded startup, KitchenFlow Pulse, early FoodSetu authentication with encrypted Android session storage, and removal of credential-free demo access. Hosted registration, login, session verification, and logout are authorized in an opt-in Android debug review build. The owner approved the Milestone 04 Stage A Order Taker Home foundation and authorized the Stage B Profile work after the Stage A checkpoint. Phase 04 acceptance remains separately gated.
 
 Android is the production target. Web supports design review of sign-in and registration in both themes. Staff workspaces require a verified session, and live Web authentication remains disabled. The temporary Android application ID is `com.example.kitchenflow` and the minimum Android version is API 24. See [project progress](docs/10_PROJECT_PROGRESS.md) and [known issues](docs/12_KNOWN_ISSUES.md) for verification results and approval gates.
 

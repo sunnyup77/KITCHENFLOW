@@ -24,12 +24,11 @@ const registration = (
   inviteCode: '  fixture invitation  ',
 );
 
-Map<String, Object> identity(StaffRole role, {int id = 7}) => {
-  'id': id,
-  'name': 'Test Staff',
-  'mobile': '9000000000',
-  'role': role.wireName,
-};
+Map<String, Object> identity(
+  StaffRole role, {
+  int id = 7,
+  String name = 'Test Staff',
+}) => {'id': id, 'name': name, 'mobile': '9000000000', 'role': role.wireName};
 
 ResponseBody loginResponse(StaffRole role, String marker, {int id = 7}) =>
     success({

@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 03 Milestone 04 Stage A completed and owner-approved — 2026-12-15
+
+- Added the branded Order Taker header, personalized Home, unavailable order dashboard, and themed navigation. Existing session verification supplies the name and role. No new endpoint was added.
+- Recorded the approved image layouts and module, table or takeaway reference, completion confirmation, and permission and test-record requirements. Operational transport remains gated.
+- Capitalized the greeting's first grapheme and kept the full date format. The owner approved the full New Order card as a single interactive target once order creation is operational.
+
 ## Phase 03 Milestone 03 completed and owner-approved — 2026-12-15
 
 - Removed Explore demo, the credential-free role picker, the demo session provider, and the former demo routes. Sign-in keeps Create account as its secondary action.

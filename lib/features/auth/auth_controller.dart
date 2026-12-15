@@ -95,6 +95,7 @@ final class AuthController extends Notifier<AuthViewState> {
         verificationGeneration: candidate.generation,
         accountId: identity.id,
         role: identity.role,
+        displayName: identity.displayName,
         credential: candidate.credential,
       );
       if (_isCurrent(request)) _requireCleanStorage();
@@ -134,6 +135,7 @@ final class AuthController extends Notifier<AuthViewState> {
             verificationGeneration: generation,
             accountId: result.identity.id,
             role: result.identity.role,
+            displayName: result.identity.displayName,
             credential: result.credential,
           );
           if (!_isCurrent(request)) return null;

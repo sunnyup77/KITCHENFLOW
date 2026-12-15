@@ -21,24 +21,25 @@ typedef RegistrationDetails = ({
 });
 
 final class StaffIdentity {
-  const StaffIdentity(this.id, this.role);
+  const StaffIdentity(this.id, this.role, {required this.displayName});
 
   factory StaffIdentity.decode(Object? data) {
     if (data
         case {
           'id': final int id,
-          'name': String(),
+          'name': final String name,
           'mobile': String(),
           'role': final String role,
         }
         when id > 0) {
-      return StaffIdentity(id, StaffRole.fromWire(role));
+      return StaffIdentity(id, StaffRole.fromWire(role), displayName: name);
     }
     throw const FormatException('Invalid staff identity');
   }
 
   final int id;
   final StaffRole role;
+  final String displayName;
 }
 
 final class LoginResult {

@@ -49,7 +49,7 @@ void main() {
     await signIn(tester);
 
     expect(find.text('Order Taker'), findsOneWidget);
-    expect(find.text('Home preview'), findsOneWidget);
+    expect(find.text('Welcome, Test!'), findsOneWidget);
     await press(tester, find.text('Orders'));
     expect(find.text('Orders preview'), findsOneWidget);
     await press(tester, find.text('Menu'));
@@ -119,7 +119,7 @@ void main() {
       find.text('Service access is unavailable in this build.'),
       findsOneWidget,
     );
-    expect(find.text('Home preview'), findsNothing);
+    expect(find.text('Active orders'), findsNothing);
   });
 
   testWidgets('registration requires valid details and an explicit role', (

@@ -14,13 +14,15 @@ Block operational screens and actions while offline, including menu reads and ma
 
 ## Menu
 
-Staff uses `GET /menu` for all rows. Show only rows with `active: 1` in the text-based order picker. Search and filter locally. Creation requires a trimmed name of 1–100 UTF-8 bytes and integer `price_paise` from 0 to 10,000,000. A patch supplies at least one of name, price, or integer `active` (0 or 1). Replace the edited row with the server response. Deactivate items to remove them from the picker. Historical order snapshots remain unchanged. Menu access is denied to chefs.
+Staff uses `GET /menu` for all rows. Show only rows with `active: 1` in the image-based order picker. Search and filter locally. Menu editing requires confirmed backend authorization. Creation requires a trimmed name of 1–100 UTF-8 bytes and integer `price_paise` from 0 to 10,000,000. A patch supplies at least one of name, price, or integer `active` (0 or 1). Replace the edited row with the server response. Deactivate items to remove them from the picker. Historical order snapshots remain unchanged. Menu access is denied to chefs.
+
+Menu supports a switchable image grid and list. Menu, New Order, and Cart use the same branded image placeholder until retrieval is available. A dedicated module per item will handle JPEG and PNG upload, editing and replacement, covers, and thumbnails through separately documented upload, management, and retrieval APIs. The supervisor requested up to 10 images, with the exact scope of that limit pending. Lazy-load real images once retrieval is authorized. Current menu payloads retain their documented fields.
 
 ## Order creation and table identification
 
 Select active items, 1–50 item objects per order, quantities of 1–99, and item notes of at most 250 UTF-8 bytes after trimming. Review the estimated total before sending. The order cap is 100,000,000 paise and the server total is authoritative. Handling repeated menu item IDs with separate notes requires backend confirmation.
 
-Collect table identification separately from overall instructions in order creation and review. Serialize both into the existing overall `notes` string using a consistent representation. This example illustrates the concept. Exact identifier syntax, validation, and requiredness are pending owner approval.
+Require a table or takeaway reference separately from overall instructions in order creation and review. Serialize both into the existing overall `notes` string. This table example illustrates the concept. Exact table and takeaway syntax and validation rules await owner approval. The API continues to treat overall notes as optional free text.
 
 ```text
 Table: 4
@@ -48,6 +50,8 @@ The approved product intends restaurant-wide active orders, details, and history
 | CHEF | PREPARING | READY |
 | ORDER_TAKER | NEW | CANCELLED |
 | ORDER_TAKER | READY | COMPLETED |
+
+Ask the order taker to confirm completion before submitting the READY-to-COMPLETED request with the current revision.
 
 A new order starts at revision 1. Status updates carry the current revision and an optional note of up to 250 UTF-8 bytes. Rejection and cancellation require a nonblank reason. Successful transitions increment the revision. Terminal states have no transitions. On `409 STALE_REVISION` or an uncertain status update, refetch the order and show its current state before offering another action. Chef list, detail, and mutation responses omit `client_order_id`, `created_by`, `total_paise`, and item `price_paise`. Use separate typed projections.
 

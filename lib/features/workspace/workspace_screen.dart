@@ -2,12 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme_mode_provider.dart';
+import '../../core/session/session_controller.dart';
 import '../../core/session/session_state.dart';
 import '../../design/prototype_components.dart';
 import '../../design/prototype_theme.dart';
+import 'order_taker_home.dart';
+import 'workspace_header.dart';
 
 enum _Destination {
-  home('Home', Icons.home_outlined, 'Your Order Taker workspace starts here.'),
+  home('Home', Icons.home_outlined, ''),
   orders(
     'Orders',
     Icons.receipt_long_outlined,
@@ -42,9 +45,11 @@ class WorkspaceScreen extends ConsumerStatefulWidget {
     super.key,
     required this.role,
     required this.onSignOut,
+    this.displayName,
   });
 
   final StaffRole role;
+  final String? displayName;
   final VoidCallback onSignOut;
 
   @override
@@ -75,28 +80,33 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
     final destinations = _destinations;
     final destination = destinations[_selectedIndex];
     final wide = MediaQuery.sizeOf(context).width >= 720;
+    final orderTaker = widget.role == StaffRole.orderTaker;
+    final brand = BrandColors.of(context);
+    void toggleTheme() => ref.read(themeModeProvider.notifier).toggle();
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('KitchenFlow'),
-        actions: [
-          PrototypeThemeToggle(
-            onPressed: () => ref.read(themeModeProvider.notifier).toggle(),
-          ),
-          IconButton(
-            tooltip: 'Log out',
-            onPressed: widget.onSignOut,
-            icon: const Icon(Icons.logout),
-          ),
-          const SizedBox(width: LayoutTokens.tight),
-        ],
-      ),
+      appBar: orderTaker
+          ? WorkspaceHeader(onToggleTheme: toggleTheme)
+          : AppBar(
+              title: const Text('KitchenFlow'),
+              actions: [
+                PrototypeThemeToggle(onPressed: toggleTheme),
+                IconButton(
+                  tooltip: 'Log out',
+                  onPressed: widget.onSignOut,
+                  icon: const Icon(Icons.logout),
+                ),
+                const SizedBox(width: LayoutTokens.tight),
+              ],
+            ),
       body: SafeArea(
         child: Row(
           children: [
             if (wide) ...[
               NavigationRail(
                 selectedIndex: _selectedIndex,
+                backgroundColor: orderTaker ? brand.card : null,
+                indicatorColor: orderTaker ? brand.artworkPanel : null,
                 labelType: NavigationRailLabelType.all,
                 onDestinationSelected: _select,
                 destinations: [
@@ -110,11 +120,17 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
               const VerticalDivider(width: 1),
             ],
             Expanded(
-              child: _WorkspaceContent(
-                role: widget.role,
-                destination: destination,
-                onSignOut: widget.onSignOut,
-              ),
+              child: destination == _Destination.home
+                  ? OrderTakerHome(
+                      displayName: widget.displayName,
+                      role: widget.role,
+                      localDate: ref.read(sessionClockProvider)().toLocal(),
+                    )
+                  : _WorkspaceContent(
+                      role: widget.role,
+                      destination: destination,
+                      onSignOut: widget.onSignOut,
+                    ),
             ),
           ],
         ),
@@ -122,6 +138,13 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
       bottomNavigationBar: wide
           ? null
           : NavigationBar(
+              backgroundColor: orderTaker ? brand.card : null,
+              indicatorColor: orderTaker ? brand.artworkPanel : null,
+              surfaceTintColor: orderTaker ? Colors.transparent : null,
+              animationDuration:
+                  orderTaker && MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : null,
               selectedIndex: _selectedIndex,
               onDestinationSelected: _select,
               destinations: [

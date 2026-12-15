@@ -19,6 +19,12 @@ Route guards apply to direct navigation and back-stack restoration. Operational 
 
 - Sign in is the primary action and Create account is the secondary action. The former demo links display the unavailable-page recovery when signed out.
 
+## Phase 03 Milestone 04 Stage A
+
+- Order Taker Home shows the full locale-formatted device date, first-name greeting from the verified session, and compact server role. Capitalize the first grapheme of the greeting name and preserve the original account name. Use a generic welcome when there is no usable display name. The branded header keeps theme switching. Logout remains in Profile.
+- Dashboard shows New Order, New orders, Preparing orders, Ready orders, and Total active orders. While operational transport is disabled, explain that the order service is unavailable, disable New Order, and show an em dash for each count. When order creation is operational, make the whole New Order card a single interactive target.
+- Home, Orders, Menu, and Profile remain the only Order Taker destinations. Use bottom navigation on narrow screens and the rail on wide screens. Orders and Menu remain placeholders in Stage A, and the Chef workspace retains its existing design.
+
 | ID | Screen | Content and interaction |
 |---|---|---|
 | COM-01 | Splash | Approved logo and session verification. Route by server-assigned role, to login, or to recovery. |
@@ -29,13 +35,13 @@ Route guards apply to direct navigation and back-stack restoration. Operational 
 | COM-06 | Session expired | Explain expiration, clear the protected stack, and offer reauthentication. |
 | COM-07 | Connectivity recovery | Proposed view with retry, connection feedback, and sign-out access. Distinguish connectivity loss, backend unavailability, and authentication failure. Restore access after connectivity and applicable session checks succeed. |
 | STF-01 | Home | Full operational dashboard with staff name, workload counts, ready-order cards with recognizable table identification, and create-order action. Explicitly label partial counts. |
-| STF-02 | Create | Search the active text-based menu, show price, adjust quantity, add item notes, and enter table identification in its own input. |
-| STF-03 | Cart and review | Edit or remove lines, review or edit the separate table identifier, enter overall instructions, and show the estimate. Validate the combined overall notes before Send to Kitchen. Identifier format, validation, and requiredness await approval. |
+| STF-02 | Create | Search active menu items with images or branded placeholders, show price, adjust quantity, add item notes, and enter a required table or takeaway reference separately from overall notes. |
+| STF-03 | Cart and review | Show item images or placeholders. Edit or remove lines, review or edit the separate required reference, enter overall instructions, and show the estimate. Validate the combined overall notes before Send to Kitchen. Reference syntax and validation await approval. |
 | STF-04 | Confirmation | Server order ID, total, current status, and links to details or a new order. An idempotent recovery may return an order that has already advanced. |
 | STF-05 | Active orders | Intended restaurant-wide active list after backend authorization is confirmed. Filter NEW/PREPARING/READY, refresh, paginate, and show table identification prominently when recognizable. |
-| STF-06 | Details | Prominent recognizable table identification, items, notes, totals, status, and time. Cancel NEW with a reason or complete READY, including eligible orders created by another order taker once backend authorization is verified. Submit the current revision. |
+| STF-06 | Details | Prominent recognizable table or takeaway reference, items, notes, totals, status, and time. Cancel NEW with a reason or complete READY after confirmation, including eligible orders created by another order taker once backend authorization is verified. Submit the current revision. |
 | STF-07 | History | Intended restaurant-wide terminal history after authorization is confirmed. Show filters, relevant table identifiers, details, and reasons. |
-| STF-08 | Menu | Search all/active/inactive entries, edit or toggle availability, and add items. |
+| STF-08 | Menu | Switch between image grid and list. Search all/active/inactive entries. Add, edit, or toggle availability subject to confirmed authorization. Each item has a dedicated image management module once the image API contract and permissions are confirmed. |
 | STF-09 | Add item | Name, rupee input converted exactly to paise, and submit. |
 | STF-10 | Edit item | Existing fields, validation, save, and deactivation/reactivation. |
 | CHF-01 | Kitchen home | Workload, incoming cards, sync status, and prominent recognizable table identification. |

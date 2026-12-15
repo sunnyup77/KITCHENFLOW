@@ -1,6 +1,6 @@
 # Product requirements
 
-KitchenFlow is an internal restaurant order-taking and kitchen management app backed by the existing one-shop FoodSetu REST API. The approved name, K/fork logo, and tagline “Smart Orders. Smooth Kitchens.” define the brand. Multiple order takers and chefs can work simultaneously. The text-based menu represents food sold by the restaurant, including starters, soups, gravies, dal, rice, breads, beverages, and other dishes.
+KitchenFlow is an internal restaurant order-taking and kitchen management app backed by the existing one-shop FoodSetu REST API. The approved name, K/fork logo, and tagline “Smart Orders. Smooth Kitchens.” define the brand. Multiple order takers and chefs can work simultaneously. The menu represents food sold by the restaurant, including starters, soups, gravies, dal, rice, breads, beverages, and other dishes.
 
 ## Development prototype
 
@@ -15,11 +15,14 @@ Phase 03 Milestone 02 brings registration, sign-in, session verification, sign-o
 ## Approved product requirements
 
 - Android is the first native production target. Use English with localization-ready architecture and support light and dark themes. Support responsive layouts, including mobile and tablet chef workflows.
-- Order takers manage the menu, create orders with individual item notes and overall notes, preserve account-specific cart drafts, and use a full operational dashboard. Show accurate counts when available and explicitly label partial counts.
+- Order takers manage the menu within confirmed backend authorization, create orders with individual item notes and overall notes, preserve account-specific cart drafts, and use a full operational dashboard. Show accurate counts when available and explicitly label partial counts. Confirm with staff before submitting a READY-to-COMPLETED transition.
+- The Menu supports switchable image grid and list layouts. Menu, New Order, and Cart use images and reusable branded placeholders until image APIs are provided. Each menu item has a dedicated image management module once the backend contract and permissions are confirmed.
 - The intended product behavior is restaurant-wide access for authenticated `ORDER_TAKER` users. They should be able to view active orders, details, and history across staff accounts, cancel any `NEW` order with a valid reason and current revision, complete any `READY` order with its current revision, and continue serving orders started by another staff member. Confirm actual authorization with the backend developer before implementing staff order access and verify it in authorized staging before acceptance.
 - Chefs receive orders, see quantities and notes, start or reject `NEW` orders with a reason required for rejection, and mark `PREPARING` orders `READY`. Chef views exclude prices, totals, creator IDs, and client order UUIDs.
 - Both roles register with their role invitation, sign in, restore sessions, view profile and order history, and sign out. The backend remains authoritative for roles and actions.
-- Provide a separate table-number input in order creation and review, and show recognizable table identification prominently on relevant staff and chef cards and details. Use the existing overall `notes` string, preserve the staff member’s overall and individual item notes, and handle older orders without a recognizable table identifier. Exact identifier format, validation rules, and requiredness are pending owner approval.
+- Require a table or takeaway reference in order creation and review. Keep it separate from overall instructions in the UI and serialize it in the existing overall `notes` string until dedicated backend support exists. Preserve overall and individual item notes, display recognizable references prominently on relevant staff and chef cards and details, and keep existing unrecognized notes readable. Exact formats and validation rules await approval.
+
+The supervisor requires separate image upload and management APIs and a separate retrieval API. Support JPEG and PNG, up to 10 images with the exact scope of the limit pending, image editing and replacement, a main cover image, thumbnails, and lazy loading. The current API references contain no image contract. Confirm the details before implementation. Live operational API testing requires approved test records as well as environment and mutation authorization.
 - Provide deduplicated visual foreground alerts for relevant changes after initial synchronization. Notification sound, vibration, and background push are out of scope.
 
 ## Nonfunctional requirements
@@ -32,4 +35,4 @@ Prevent technical duplicates through submission locking, a persistent account-bo
 
 ## Exclusions
 
-Payment, billing/GST, dedicated table management, reservations, occupancy tracking, table-wise billing, inventory, admin, multiple branches, customer-facing delivery, photos/categories, QR, printers, OTP/reset, push or WebSockets, offline operations or mutation queues, submitted-order editing or deletion, menu deletion, and unsupported backend additions are outside scope. Completion records that service finished.
+Payment, billing/GST, dedicated table management, reservations, occupancy tracking, table-wise billing, inventory, admin, multiple branches, customer-facing delivery, menu categories, QR, printers, OTP/reset, push or WebSockets, offline operations or mutation queues, submitted-order editing or deletion, menu deletion, and unsupported backend additions are outside scope. Completion records that service finished.
