@@ -44,4 +44,10 @@ Keep drafts and durable recovery records isolated by account. Persist the origin
 
 ## Backend boundaries
 
+Stage C separates `FoodImage` presentation, source resolution, menu-item ID associations, and upload validation. The repository interface retrieves a single item's cover and thumbnail metadata when requested. Stage D must bind reads to visible or near-visible items in lazy builders, prefer thumbnails, and avoid reading gallery metadata during menu initialization. The interface is independent of menu DTOs and has no live implementation.
+
+Flutter's image cache deduplicates matching display keys and stores decoded frames in memory. The renderer uses aspect-preserving display-sized decoding and Flutter's image stream lifecycle to discard stale presentation results. Retry evicts the failed display key. Future mutations must invalidate item metadata and affected cover and thumbnail cache variants, including when URLs remain the same. Persistent disk caching and per-widget cancellation of downloads are deferred.
+
+The separate public image downloader can queue concurrent downloads, coalesce in-flight reads by URL, and reject byte and decoded-pixel excess under caller-supplied limits. It takes a public-only adapter, enforces an exact host allowlist, disables redirects and Web downloads, and is absent from the production provider. End-to-end native and Web redirect and host policy acceptance remains gated on the actual contract.
+
 Obtain backend developer confirmation for cross-staff reads and mutations before implementing staff order access. Verify using authorized staging before acceptance. Functional operations use FoodSetu, with mocks and fixtures limited to isolated automated tests. The approved hosted Android authentication review in D29 and D30 is the current exception to the staging gate. Keep environment credentials outside source control. Authenticated Web access needs separate approval and verification of CORS, browser redirects, credential storage, and exact integer handling. Record architecture decisions in the [decision log](11_DECISION_LOG.md).

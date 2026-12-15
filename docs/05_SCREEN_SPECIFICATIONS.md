@@ -31,6 +31,12 @@ Route guards apply to direct navigation and back-stack restoration. Operational 
 - Appearance uses the existing theme provider. Light and Dark selection follows the header toggle. About shows the app name, installed Android version name, and “Smart Orders. Smooth Kitchens.”
 - Confirm before logout. Cancel and Back return to Profile without issuing a request. Confirmation uses the existing Pulse, retry, and local sign-out flow. The Chef workspace retains its existing behavior.
 
+## Future per-item image management
+
+- Open image management from a menu item's details. Present the main cover, its gallery, the current count including the cover, and remaining slots.
+- Provide upload progress, full-image preview, Set as cover, Replace, and Delete with confirmation. Preserve each image's own error and recovery state, including partial failure once retry behavior is documented.
+- Confirm cover deletion and replacement behavior, identifiers, ordering, and thumbnail creation before implementing those transitions. Stage C exposes the reusable image states only in the isolated harness.
+
 | ID | Screen | Content and interaction |
 |---|---|---|
 | COM-01 | Splash | Approved logo and session verification. Route by server-assigned role, to login, or to recovery. |

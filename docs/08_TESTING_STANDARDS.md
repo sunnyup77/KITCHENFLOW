@@ -37,4 +37,6 @@ Milestone 04 Stage A checks verified names from login and restoration, blank and
 
 Milestone 04 Stage B covers verified Profile data, Unicode initials, masking and reset, synchronized theme controls, package version, and logout confirmation and recovery. Check cancellation on the physical review build. Live logout is reserved for the owner to initiate. Use synthetic account information for shareable Profile screenshots.
 
+Milestone 04 Stage C tests stable geometry, image states and retry, placeholder semantics and themes, JPEG and PNG file checks and slot limits, and public image transport protections with isolated adapters. Use `tool/image_review/main.dart` as a separate build target for the visual harness. Keep it off the normal application route tree and out of public hosting.
+
 Use a pinned compatible SDK in CI. Run `flutter pub get`, `dart format --output=none --set-exit-if-changed .`, `flutter analyze`, and `flutter test` when the app exists. Run authorized integration tests as the environment allows. For profile/release tests, record OS, device, build mode, sample count, and metrics. Agree regression thresholds before release. Report unrun checks and unresolved critical defects. Each exit gate requires owner approval and a reviewed checkpoint.

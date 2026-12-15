@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 03 Milestone 04 Stage C completed and owner-approved — 2026-12-15
+
+- Added shared food image states, size-aware rendering, a gated public download boundary, and JPEG and PNG upload validation. The isolated harness demonstrates grid, list, and cart layouts.
+- Recorded the supervisor-confirmed limits and image operations, plus the open API and thumbnail questions. Stage D retains the Menu implementation gate.
+- Replaced the pending-image spinner with a theme-based shimmer and static reduced-motion skeleton.
+
 ## Phase 03 Milestone 04 Stage B completed and owner-approved — 2026-12-15
 
 - Added read-only Order Taker Profile with verified identity, initials, masked mobile, centralized Light and Dark selection, and installed Android version metadata.

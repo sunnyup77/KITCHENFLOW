@@ -2,7 +2,16 @@
 
 **Latest completed phase** — Phase 02, Core Application Foundation.
 
-**Current phase** — Phase 03, Design System. Milestones 01 through 03 and Milestone 04 Stages A and B are complete and owner-approved. The owner authorized Stage C after the Stage B checkpoint.
+**Current phase** — Phase 03, Design System. Milestones 01 through 03 and Milestone 04 Stages A through C are complete and owner-approved. The owner authorized Stage D after the Stage C checkpoint.
+
+## 2026-12-15 Phase 03 Milestone 04 Stage C
+
+- Started from clean Stage B checkpoint `95aa6b3`. Added shared image presentation, source resolution, a menu-item metadata boundary, a gated public downloader, and upload validation. See D40 in the [decision log](11_DECISION_LOG.md).
+- Documented the supervisor's confirmed image rules, the future per-item management screen, and outstanding API questions. The existing Menu remains a placeholder and Stage D requires separate authorization.
+- Dart formatting, Flutter analysis, all 111 tests, Git whitespace, the normal Android and Web builds, and the isolated Web build passed. The regular bundles were checked for test-gallery and fixture markers. Chrome verified the protected regular Web bundle, then verified the isolated gallery at phone and desktop widths, including both themes and retry recovery. No external requests were observed in those smoke checks. The known Flutter browser widget-runner limitation remains open.
+- On the Motorola Edge 50 Fusion, verified both themes and retry and thumbnail layouts in Android Chrome using a temporary loopback-only ADB tunnel. Removed the tunnel and returned to the same installed native application process with its existing data. No live FoodSetu or image API calls were made for Stage C.
+- The owner approved Stage C with a skeleton shimmer for pending images. The refinement retains dimensions and retry, uses a static skeleton for reduced motion, and leaves KitchenFlow Pulse available for major operations. See D41 in the [decision log](11_DECISION_LOG.md).
+- Closure passed formatting, analysis, all 112 tests, Android and Web builds, and Git whitespace checks. The refined image harness passed Chrome checks in both themes and produced updated loading screenshots. The normal builds passed fixture isolation checks.
 
 ## 2026-12-15 Phase 03 Milestone 04 Stage B
 
@@ -154,7 +163,7 @@ Documentation checks passed for the approved change scope, relative links, origi
 
 ## Open gates
 
-- Stage C is authorized after the Stage B checkpoint. Stage D and subsequent work require separate authorization. Full Order Taker and Chef workflows remain gated.
+- Stage D is authorized after the Stage C checkpoint. Stage E and subsequent work require separate authorization. Live menu reads and mutations require separate approval.
 - See [known issues](12_KNOWN_ISSUES.md) for company authorization, platform readiness, application identity, production assets, backend and staging dependencies, table rules, retention policy, palette, and release decisions.
 
 Update future checkpoints with the date, task, changed files, checks and actual results, blockers, next authorized action, and commit ID if authorized.
