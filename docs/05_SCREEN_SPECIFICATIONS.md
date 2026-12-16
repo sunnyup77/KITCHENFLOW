@@ -31,6 +31,15 @@ Route guards apply to direct navigation and back-stack restoration. Operational 
 - Appearance uses the existing theme provider. Light and Dark selection follows the header toggle. About shows the app name, installed Android version name, and “Smart Orders. Smooth Kitchens.”
 - Confirm before logout. Cancel and Back return to Profile without issuing a request. Confirmation uses the existing Pulse, retry, and local sign-out flow. The Chef workspace retains its existing behavior.
 
+## Phase 03 Milestone 04 Stage D
+
+- Order Taker Menu defaults to a responsive image grid and can switch to a compact list. Counts describe the entire retrieved menu. Local search and All, Active, and Inactive filters do not issue reads. Use em dashes until data is available, with distinct empty, filtered, offline, and unavailable states.
+- Add and Edit validate the documented name and price fields. Edit lists availability, confirms activation and deactivation, and sends only changed fields. Keep edits on a definitively rejected request and require a server refresh and review after an uncertain outcome. Use KitchenFlow Pulse during saves. After a confirmed save, return to Menu with feedback while the list reconciles.
+- Show skeletons during an initial load and a nonblocking indicator during refresh with verified rows. Show refresh errors with a retry action and keep writes unavailable until successful reconciliation. Disconnect and session loss hide protected rows.
+- The grid, list, and item details use the Stage C placeholder. Image management awaits the image API contract.
+- A card or its image opens the read-only Item Details screen. A separate pencil-and-text Edit button opens the editor directly for authorized Order Takers, including on inactive items. Each Edit touch target is at least 48 dp.
+- Item Details shows the current cover area, name, formatted INR price, availability and its meaning, and the server-assigned item ID. Back restores the Menu with its current layout, search, and filters. Edit opens the existing form. Item Details provides a retry for retrieval errors and hides item data after network or session loss.
+
 ## Future per-item image management
 
 - Open image management from a menu item's details. Present the main cover, its gallery, the current count including the cover, and remaining slots.

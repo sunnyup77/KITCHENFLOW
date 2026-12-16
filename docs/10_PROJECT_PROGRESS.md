@@ -2,7 +2,39 @@
 
 **Latest completed phase** — Phase 02, Core Application Foundation.
 
-**Current phase** — Phase 03, Design System. Milestones 01 through 03 and Milestone 04 Stages A through C are complete and owner-approved. The owner authorized Stage D after the Stage C checkpoint.
+**Current phase** — Phase 03, Design System. Milestones 01 through 03 and Milestone 04 Stages A through D are complete and owner-approved. Stage E awaits separate authorization.
+
+## 2026-12-16 Phase 03 Milestone 04 Stage D closure
+
+- The owner approved Stage D and authorized the local operational Menu checkpoint. The approved Menu includes the grid and list, separate Edit actions, read-only Item Details, creation, editing, availability management, and reconciliation after confirmed saves. The Android review uses verified Order Taker sessions.
+- Closure verification passed Dart formatting, Flutter analysis, all 145 automated tests, the operational ARM64 Android debug build, the standard Web build, and Git whitespace checks. The checkpoint review excluded credentials, bearer tokens, invitation codes, personal information, and generated build artifacts.
+- The owner reported receipt of new FoodSetu Laravel API documentation covering 38 operations, including eight image management APIs. Compatibility between the original Core PHP backend and the Laravel image APIs remains to be assessed. The approved scope, original 11 API contracts, and architecture govern the current application. Backend migration and image integration require separate approval.
+
+## 2026-12-15 Phase 03 Milestone 04 Stage D
+
+- Started from clean Stage C checkpoint `e76d7a1`. Added the Order Taker Menu with a grid and list, returned-menu counts, local search and status filters, and isolated add and edit workflows. The initial fixture review kept both live menu gates off.
+- Confirmed the original menu endpoint methods, bearer role, body and response types, and error statuses. Enforced the UTF-8-byte name limit specified in the contract prose. The schema's length keywords alone describe characters. Existing API references and the production roadmap remain intact.
+- The owner approved Android's read-only network state permission. Menu connectivity loss hides data, and a fresh authorized retrieval is required for recovery.
+- Dart formatting, Flutter analysis, all 132 automated tests, Git whitespace checks, the Android debug build, and both Web builds passed. Chrome verified the regular protected Web entry point and the isolated Menu grid, list, search, filter, form, loading, error, and empty states. The browser widget-runner limitation remains open.
+- Installed the checksum-verified APK on the Motorola Edge 50 Fusion without clearing app data. The existing session restored through `GET /me` with HTTP 200. Verified the signed-in Menu approval notice and disabled Add action. No live menu, order, or image requests occurred.
+- The owner subsequently authorized hosted `GET /menu` for verified Order Takers in an Android debug review build. Live mutations remain disabled pending exact test record and cleanup approval. Stage D visual approval and Stage E authorization remain open.
+- Installed the checksum-verified read-only review APK on the Motorola Edge 50 Fusion, retaining the existing session. Sanitized diagnostics recorded HTTP 200 for `GET /me` and for both the initial `GET /menu` and explicit refresh. Verified the returned counts, search, inactive filter, grid and list, and disabled Add action. Kept Menu screenshots in the ignored review directory. No live mutations were sent.
+- Re-ran Dart formatting, Flutter analysis, all 132 automated tests, and Android and Web builds for the read-only review. The regular Web build passed local Chrome smoke checks at mobile and desktop widths with zero external requests.
+- The owner passed all nine read-only acceptance checks and approved the separate one-item hosted mutation review in D44, with final inactive cleanup. Final Stage D visual approval and checkpoint remain pending.
+- On the Motorola Edge 50 Fusion, the scoped Android review recorded HTTP 200 for the baseline GET, HTTP 201 for the one approved POST, HTTP 200 for the edit and each availability PATCH, and HTTP 200 for final reconciliation. The approved record was created at 1000 paise, updated to 1550 paise, deactivated, reactivated, and left inactive. Counts changed from 3 total, 3 active, 0 inactive to 4 total, 3 active, 1 inactive. The prior records matched the baseline.
+- Checked Add and Edit in light and dark themes, confirmed invalid inputs and unchanged edits disable submission, and observed KitchenFlow Pulse during both saves. Cancel left the item active on the next GET. The create recording shows a brief unavailable message during successful list reconciliation. This remains open for visual review.
+- The scoped Android debug APK and standard Android debug and Web builds passed. The automated suite passed 135 tests. Local Chrome passed mobile and desktop smoke checks without external requests. The original Flutter browser widget-runner limitation remains open.
+- Reinstalled and checksum-verified the standard read-only Android APK without clearing app data. The restored session and Menu retrieval both returned HTTP 200. Add remained disabled, and the approved inactive item opened in a read-only detail view.
+- Investigated the post-create flash before the operational update. After a confirmed POST, the controller cleared the returned list before the editor closed and started a background GET. The still-mounted editor interpreted the missing list as unavailable. The refresh started without the verified rows, so Menu also briefly lost its counts.
+- D45 authorizes normal Menu reads, edits, creation, and availability changes for verified Order Takers in the Android debug configuration. The API boundary requires an Order Taker bearer grant. The one-item test target was retired, and the acceptance policy remains in isolated tests.
+- The controller now merges each confirmed save response before the editor closes, shows success feedback, and refreshes without clearing the verified rows. A recoverable GET failure displays a retry message alongside the last verified data and blocks writes until a later GET succeeds. Network loss, authorization failure, and session changes still clear protected data.
+- A read-only GET on the installed operational APK returned IDs 1–4, with 4 total, 3 active, and 1 inactive. ID 4 remained inactive at 1550 paise. The reported three-item screenshot differs from the current response and matches the pre-create count documented in D44. No records were changed during operational verification.
+- The Motorola showed the same counts after explicit refresh, leaving and reopening Menu, and a cold restart. The restart restored the verified session through HTTP 200 from `GET /me`, followed by HTTP 200 from `GET /menu`. Checked both themes and layouts, Add and Edit, canceled deactivation and discarded local edits, and count independence from search and filtering.
+- The owner confirmed on the Motorola that the offline state hid the Menu and reconnection restored 4 total, 3 active, and 1 inactive.
+- Passed Dart formatting, Flutter analysis, all 138 automated tests, Git whitespace checks, the operational Android debug build, and the standard Web build. The local Chrome smoke check passed at mobile and desktop widths with zero external requests. The Flutter browser widget-runner limitation remains open.
+- The owner verified all eight functional acceptance checks and requested a final interaction refinement. Grid and list previews open read-only Item Details, with separate Edit controls on the cards and details. Details follows the current Menu record by server ID and session generation. Stage D awaits final visual approval.
+- Installed and checksum-verified the refined APK on the Motorola Edge 50 Fusion. The restored session and live Menu returned HTTP 200. Verified the grid image, list preview, Back, separate Edit buttons, and Cancel on active and inactive items. Captured the grid, list, details in both themes, and existing editor. The latest read showed 5 total, 4 active, and 1 inactive. Item 4 remained inactive, and verification sent no live mutations.
+- Dart formatting, Flutter analysis, all 145 automated tests, Git whitespace checks, and Android debug and Web builds passed. Local Chrome verified the standard Web entry and sign-in flows with zero external requests. The Flutter browser widget-runner limitation and pending image contract remain open.
 
 ## 2026-12-15 Phase 03 Milestone 04 Stage C
 
@@ -163,7 +195,8 @@ Documentation checks passed for the approved change scope, relative links, origi
 
 ## Open gates
 
-- Stage D is authorized after the Stage C checkpoint. Stage E and subsequent work require separate authorization. Live menu reads and mutations require separate approval.
+- Await authorization for Stage E. D45 covers normal Order Taker Menu use in the authorized Android build. Additional autonomous live mutations require separate exact approval.
+- Assess Core PHP and Laravel image API compatibility when authorized. Keep image integration gated pending the assessment and owner approval.
 - See [known issues](12_KNOWN_ISSUES.md) for company authorization, platform readiness, application identity, production assets, backend and staging dependencies, table rules, retention policy, palette, and release decisions.
 
 Update future checkpoints with the date, task, changed files, checks and actual results, blockers, next authorized action, and commit ID if authorized.

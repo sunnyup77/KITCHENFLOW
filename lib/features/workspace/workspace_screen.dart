@@ -8,6 +8,7 @@ import '../../design/prototype_components.dart';
 import '../../design/prototype_theme.dart';
 import 'order_taker_home.dart';
 import 'order_taker_profile.dart';
+import '../menu/menu_screen.dart';
 import 'workspace_header.dart';
 
 enum _Destination {
@@ -135,6 +136,7 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
                   role: widget.role,
                   onSignOut: widget.onSignOut,
                 ),
+                _Destination.menu when orderTaker => const MenuScreen(),
                 _ => _WorkspaceContent(
                   role: widget.role,
                   destination: destination,

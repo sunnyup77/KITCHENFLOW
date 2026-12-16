@@ -157,6 +157,9 @@ final class SessionController extends Notifier<SessionState> {
     );
   }
 
+  AuthorizedRequest? authorizeOrderTaker(void Function() cancel) =>
+      state.role == StaffRole.orderTaker ? authorize(cancel) : null;
+
   AuthorizedRequest? authorize(void Function() cancel) {
     final generation = state.generation;
     if (!_canUse(generation)) return null;

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kitchenflow/app/kitchenflow_app.dart';
 import 'package:kitchenflow/core/network/api_client.dart';
 import 'package:kitchenflow/core/network/api_client_provider.dart';
+import 'package:kitchenflow/core/network/foodsetu_endpoint.dart';
 import 'package:kitchenflow/core/session/session_controller.dart';
 import 'package:kitchenflow/core/session/session_store.dart';
 
@@ -22,6 +23,12 @@ ProviderScope authFixtureApp({
           config: ref.read(apiConfigProvider),
           authorize: ref.read(productionSessionProvider.notifier).authorize,
           adapter: transport,
+          allowedOperations: const {
+            FoodSetuOperation.register,
+            FoodSetuOperation.login,
+            FoodSetuOperation.me,
+            FoodSetuOperation.logout,
+          },
           reportFailure: (_, _) {},
         );
         ref.onDispose(client.close);

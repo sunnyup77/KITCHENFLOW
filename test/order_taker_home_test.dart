@@ -155,7 +155,7 @@ void main() {
     await tester.tap(find.text('Menu'));
     await tester.pumpAndSettle();
     expect(tester.widget<NavigationBar>(navigation).selectedIndex, 2);
-    expect(find.text('Menu preview'), findsOneWidget);
+    expect(find.text('Menu access awaits approval'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

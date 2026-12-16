@@ -1,5 +1,20 @@
 # Changelog
 
+## Phase 03 Milestone 04 Stage D completed and owner-approved — 2026-12-16
+
+- Recorded owner approval of the operational Menu and authorized the local checkpoint.
+- Recorded receipt of the FoodSetu Laravel documentation with 38 operations, including eight image management APIs. Compatibility assessment remains pending. The original 11 Core PHP contracts govern the current application.
+
+## Phase 03 Milestone 04 Stage D implementation — 2026-12-15
+
+- Added Order Taker Menu with typed retrieval and editing, search, status filters, persisted grid/list preference, and integer paise input and formatting.
+- Added offline hiding, mutation confirmation and recovery, and separate live read and mutation gates. Verified application states with an isolated Menu harness.
+- Added the owner-authorized hosted Menu retrieval review for Android and documented the proposed single-item live mutation test. The live mutation gate remains off pending approval of the record scope and cleanup.
+- Recorded read-only owner acceptance and added a separate, one-record Android acceptance target for the subsequent D44 authorization.
+- Verified hosted creation, editing, deactivation, reactivation, and final inactive cleanup for the one approved item. Confirmed the baseline records were unchanged, restored the standard read-only review APK, and recorded the create-to-refresh visual issue.
+- Enabled owner-authorized operational Menu mutations for verified Order Takers in the Android debug build. Added confirmation for both availability changes, save feedback, and list reconciliation that retains verified data through ordinary refreshes, resolving the false unavailable flash.
+- Added read-only Item Details with the shared image placeholder and server-assigned ID. Grid and list cards have separate Edit actions, and details and list stay synchronized after a confirmed edit.
+
 ## Phase 03 Milestone 04 Stage C completed and owner-approved — 2026-12-15
 
 - Added shared food image states, size-aware rendering, a gated public download boundary, and JPEG and PNG upload validation. The isolated harness demonstrates grid, list, and cart layouts.

@@ -39,4 +39,25 @@ Milestone 04 Stage B covers verified Profile data, Unicode initials, masking and
 
 Milestone 04 Stage C tests stable geometry, image states and retry, placeholder semantics and themes, JPEG and PNG file checks and slot limits, and public image transport protections with isolated adapters. Use `tool/image_review/main.dart` as a separate build target for the visual harness. Keep it off the normal application route tree and out of public hosting.
 
+Stage D tests the Menu contract, exact price conversion, filtering and full-list counts, retained rows during refresh, successful save followed by reconciliation, visible refresh failures, confirmation cancellation, duplicate submission, offline hiding, and session invalidation using isolated transport. Build `tool/menu_review/main.dart` separately to capture fixture states. The authorized operational Android debug build enables both Menu gates. Keep device verification to read-only GET and canceled forms unless the owner approves exact mutations. Capture only Menu views and report sanitized statuses and aggregate counts.
+
+Verify that grid and list previews open read-only Item Details and their separate Edit controls open only the editor. Exercise both themes, a narrow screen with enlarged text, long names, missing items, offline recovery, session expiry, and a successful edit of one of two fixture rows with matching names and prices. Assert the PATCH uses the selected server ID and the details and list reflect the reconciled response.
+
+### Live Menu mutation acceptance
+
+Before enabling writes, obtain owner approval for the authorized account and server permissions, the unique initial and updated names and prices, and the final cleanup action. Perform the sequence below against the authorized hosted service only after that approval.
+
+1. Retrieve the baseline menu and verify the approved identifier is unique.
+2. Create one approved test item with `POST /menu` and record its server-assigned ID.
+3. Retrieve the menu and verify the test item by ID.
+4. Update the name on that same ID with `PATCH /menu/{id}`. Retrieve the menu and verify the name.
+5. Update the price on that same ID. Retrieve the menu and verify the price.
+6. Deactivate that item and verify its inactive status in a fresh retrieval.
+7. Reactivate that item and verify its active status in a fresh retrieval.
+8. Apply the approved cleanup to the same ID and verify the final state. The API documents no Menu DELETE operation.
+
+Stop on an uncertain response. Refresh and reconcile the test item by its approved identifier, server ID when available, and expected fields before any further submission. Stop for owner review when the result cannot be established. Limit all changes to the approved test item and leave live mutation gates off after the review.
+
+D44 completed the separate one-item live test. A fresh list confirmed the final item at 1550 paise with `active: 0`. The scoped acceptance policy remains in isolated tests, and its runnable target is retired. D45 authorizes normal use by verified Order Takers. It grants no additional autonomous live writes during verification.
+
 Use a pinned compatible SDK in CI. Run `flutter pub get`, `dart format --output=none --set-exit-if-changed .`, `flutter analyze`, and `flutter test` when the app exists. Run authorized integration tests as the environment allows. For profile/release tests, record OS, device, build mode, sample count, and metrics. Agree regression thresholds before release. Report unrun checks and unresolved critical defects. Each exit gate requires owner approval and a reviewed checkpoint.

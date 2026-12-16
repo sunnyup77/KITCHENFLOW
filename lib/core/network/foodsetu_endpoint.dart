@@ -26,6 +26,11 @@ enum FoodSetuOperation {
   final Set<int> successCodes;
   final bool public;
   final bool jsonBody;
+
+  bool get isMenu => switch (this) {
+    listMenu || createMenuItem || updateMenuItem => true,
+    _ => false,
+  };
 }
 
 enum OrderFilter {

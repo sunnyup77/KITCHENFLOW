@@ -24,35 +24,59 @@ final class ApiClient {
     required ApiConfig config,
     required AuthorizeRequest authorize,
     HostedAuth hostedAuth = HostedAuth.disabled,
+    AuthorizeRequest? authorizeMenu,
     FailureReporter reportFailure = reportApiFailure,
-  }) : this._(config, authorize, reportFailure, hostedAuth, null);
+  }) : this._(
+         config,
+         authorize,
+         authorizeMenu,
+         reportFailure,
+         hostedAuth,
+         null,
+         null,
+       );
 
   @visibleForTesting
   ApiClient.withTestAdapter({
     required ApiConfig config,
     required AuthorizeRequest authorize,
     required HttpClientAdapter adapter,
+    Set<FoodSetuOperation>? allowedOperations,
+    AuthorizeRequest? authorizeMenu,
     FailureReporter reportFailure = reportApiFailure,
-  }) : this._(config, authorize, reportFailure, HostedAuth.disabled, adapter);
+  }) : this._(
+         config,
+         authorize,
+         authorizeMenu,
+         reportFailure,
+         HostedAuth.disabled,
+         adapter,
+         allowedOperations == null ? null : Set.unmodifiable(allowedOperations),
+       );
 
   ApiClient._(
     this._config,
     this._authorize,
+    this._authorizeMenu,
     this._reportFailure,
     this._hostedAuth,
     this._testAdapter,
+    this._testOperations,
   );
 
   final ApiConfig _config;
   final AuthorizeRequest _authorize;
+  final AuthorizeRequest? _authorizeMenu;
   final FailureReporter _reportFailure;
   final HostedAuth _hostedAuth;
   final HttpClientAdapter? _testAdapter;
+  final Set<FoodSetuOperation>? _testOperations;
   Dio? _dio;
   bool _closed = false;
 
-  bool hasTransportFor(FoodSetuOperation operation) =>
-      _testAdapter != null || _hostedAuth.allows(operation);
+  bool hasTransportFor(FoodSetuOperation operation) => _testAdapter != null
+      ? _testOperations?.contains(operation) ?? true
+      : _hostedAuth.allows(operation);
 
   Dio _createDio(HttpClientAdapter? adapter) {
     final dio = Dio(
@@ -121,8 +145,7 @@ final class ApiClient {
   }) async {
     final operation = endpoint.operation;
     final cancellation = cancelToken ?? CancelToken();
-    final hosted = _hostedAuth.allows(operation);
-    final timer = hosted ? Stopwatch() : null;
+    final timer = _hostedAuth.allows(operation) ? Stopwatch() : null;
     AuthorizedRequest? authorization;
     final T decoded;
     try {
@@ -137,7 +160,10 @@ final class ApiClient {
         throw const AppFailure(FailureKind.invalidRequest);
       }
       if (!operation.public) {
-        authorization = (authorizeCandidate ?? _authorize)(cancellation.cancel);
+        final authorize = operation.isMenu
+            ? _authorizeMenu
+            : authorizeCandidate ?? _authorize;
+        authorization = authorize?.call(cancellation.cancel);
         if (authorization == null || !authorization.isCurrent) {
           throw const AppFailure(FailureKind.unauthorized);
         }

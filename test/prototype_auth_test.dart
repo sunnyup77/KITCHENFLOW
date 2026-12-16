@@ -53,7 +53,7 @@ void main() {
     await press(tester, find.text('Orders'));
     expect(find.text('Orders preview'), findsOneWidget);
     await press(tester, find.text('Menu'));
-    expect(find.text('Menu preview'), findsOneWidget);
+    expect(find.text('Menu access awaits approval'), findsOneWidget);
     await press(tester, find.text('Profile'));
     expect(find.text('Test Staff'), findsNWidgets(2));
     expect(find.text('••••••0000'), findsOneWidget);

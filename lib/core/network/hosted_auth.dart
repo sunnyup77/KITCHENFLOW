@@ -4,7 +4,9 @@ import 'foodsetu_endpoint.dart';
 
 enum HostedAuth {
   disabled,
-  review;
+  review,
+  menuReadReview,
+  menuManagement;
 
   static HostedAuth get forCurrentBuild {
     if (kIsWeb ||
@@ -13,7 +15,12 @@ enum HostedAuth {
         !const bool.fromEnvironment('KITCHENFLOW_HOSTED_AUTH_REVIEW')) {
       return disabled;
     }
-    return review;
+    if (!const bool.fromEnvironment('KITCHENFLOW_HOSTED_MENU_READ_REVIEW')) {
+      return review;
+    }
+    return const bool.fromEnvironment('KITCHENFLOW_HOSTED_MENU_MUTATION_REVIEW')
+        ? menuManagement
+        : menuReadReview;
   }
 
   bool allows(FoodSetuOperation operation) => switch (operation) {
@@ -21,6 +28,10 @@ enum HostedAuth {
     FoodSetuOperation.login ||
     FoodSetuOperation.me ||
     FoodSetuOperation.logout => this != disabled,
+    FoodSetuOperation.listMenu =>
+      this == menuReadReview || this == menuManagement,
+    FoodSetuOperation.createMenuItem ||
+    FoodSetuOperation.updateMenuItem => this == menuManagement,
     _ => false,
   };
 }
