@@ -2,7 +2,48 @@
 
 **Latest completed phase** — Phase 02, Core Application Foundation.
 
-**Current phase** — Phase 03, Design System. Milestones 01 through 03 and Milestone 04 Stages A through D are complete and owner-approved. Stage E awaits separate authorization.
+**Current phase** — Phase 03, Design System. Milestones 01 through 03 and Milestone 04 Stages A through D are complete and owner-approved. The owner separately authorized the remaining functional implementation. Production acceptance gates remain open.
+
+## 2026-12-17 Development checkpoint
+
+- The local checkpoint covers all 19 Lite API integrations, operational image management and the preview/upload recovery fix, New Order and secure Cart, own-order and Chef workflows, one foreground synchronizer, sounds and preferences, status chips, bottom swipe actions including ready, and editable quick rejection reasons.
+- The owner authorized the full hosted operation set for manual Android testing. Source defaults retain opt-in Android debug access, verified bearer sessions, role restrictions, own-order checks, revisions, and duplicate-submission protection. This authorization does not establish completion of live mutation acceptance.
+- Physical checks established session restoration, successful Menu/order/gallery/detail/image reads, navigation, and polling pause/resume. The latest installed build had a READY order and no NEW order for final bottom-slider inspection. Owner listening acceptance for real notification events, the final swipe/rejection experience on NEW and PREPARING orders, interrupted upload reconciliation, order replay, and cross-account draft checks remain pending.
+- Cross-staff permissions, deployed limits and replay edge cases, API 24 device coverage, production identity/signing, release performance, and permission to publish company materials remain unresolved. No production phase is closed by this checkpoint.
+- Final checkpoint verification passed formatting, Flutter analysis, all 172 automated tests, and Git whitespace checks. The proposed changes contain source, isolated tests, project status records, and two notification tone assets. APKs, build outputs, local settings, and the private Lite reference are excluded. The configured origin/main reference was verified before committing; publication remains withheld pending company permission.
+
+## 2026-12-17 Physical Android read review
+
+- Further refined Chef order details with a safe-area bottom action panel, independently scrolling order content, larger swipe handles, and a shared accessible confirmation menu. PREPARING orders now offer Swipe to mark ready. Rejection includes editable quick reasons and an X close action. All 172 tests, formatting, analysis, universal Android build, and Git whitespace checks passed.
+- Installed the refinement build in place and verified the existing READY order and Kitchen navigation without unhandled errors. No NEW order was available for physical slider review. New and preparing states, quick reasons, cancellation paths, and light/dark enlarged-text safe-area layouts were verified with isolated tests. Updated the standalone universal APK.
+
+- Refined Chef Kitchen with horizontally scrolling status chips below search and enlarged Chef detail thumbnails and item typography. NEW order preparation and rejection now use deliberate swipe controls with separate accessible confirmation. Rejection retains mandatory reason validation. The controls lock during requests and use server-confirmed status and revision reconciliation.
+- Chef refinement checks passed formatting, analysis, all 170 automated tests, the universal Android build and Git whitespace verification. Installed in place on the Motorola and visually checked Kitchen chips and both swipe controls on an existing NEW order. Read requests succeeded without unhandled errors. Live action submission remains for owner review. Updated the verified standalone testing APK.
+
+- Added one account-scoped foreground order synchronizer across operational screens, serializing list, history, and detail reads. It reconciles missing active orders, backs off on failures, and clears protected views when offline.
+- Added actionable visual order alerts and short distinct Chef new-order and Order Taker ready tones. Preparation, cancellation, and rejection alerts remain visual. Rejection messages include the server reason. Profile sound preferences persist per account and role, defaulting to enabled. Native playback respects notification volume, silent mode and Do Not Disturb, stops on backgrounding, and prevents overlapping sounds.
+- Notification, preference, synchronization, and existing regression tests passed, for 164 automated tests in total. Physical event sounds require owner-generated order transitions for final listening acceptance.
+- Installed the universal debug APK in place on the Motorola. Verified session restoration, the Chef Profile sound preference, ongoing order reads on Profile, zero Menu/image requests during that check, background polling pause and foreground recovery. No unhandled errors were observed. Verified APK signing and replaced the standalone testing APK outside the repository.
+
+- Verified wireless ADB and Flutter discovery on the Motorola Edge 50 Fusion and installed the debug review APK in place. The owner signed in directly on the device. After a process restart, `GET /me` returned HTTP 200 and restored Order Taker Home.
+- `GET /menu` and `GET /orders` returned HTTP 200. Checked Home, Orders, History, Menu, and New Order. The account had no menu items or visible orders, so live image retrieval and individual order details still need existing records. Image and order write flags stayed disabled.
+- Startup diagnostics reported 110 and 113 skipped frames across the two debug launches. No crash or unhandled-error markers appeared in the application logs checked.
+- Reproduced an image upload preview that left a dim overlay because its dialog attempted an unsupported image layout before dispatch. Fixed the preview, added bounded picker and network waits, made upload and server-processing status visible, and required a successful gallery read before resubmitting after an uncertain write. All 160 tests passed. Live upload remains for owner verification.
+
+## 2026-12-16 Functional development
+
+- The private 19-operation FoodSetu Lite specification supersedes the Laravel assessment. The original 11 operation definitions and their referenced schemas match the Lite specification. The eight image operations reuse the existing staff bearer and integer menu IDs. The private specification stays outside Git.
+- Added authenticated thumbnails and gallery management, a menu picker and secure account-specific cart, exact-payload order recovery, Order Taker own-order workflows, and Chef queue and history. The dashboard uses server data and foreground synchronization. Local limits bound image decoding and memory use.
+- Order Taker records must match the verified staff ID in `created_by`. Cross-staff reads and actions remain blocked pending backend confirmation. Chef views use the documented kitchen transitions and exclude financial and creator data.
+- New hosted image and order transports remain behind separate read and write opt-ins. Production acceptance still requires authorized device, server, replay, permissions, and mutation-scope checks.
+- Dart formatting, Flutter analysis, all 155 automated tests, Android debug and Web builds, and Git whitespace checks passed. The automated tests used isolated fixtures for new image and order traffic. ADB reported no connected device for installation or manual acceptance.
+
+### Physical acceptance pending
+
+1. Reconnect the Motorola and install the Android debug review build. Confirm sign-in restores the assigned workspace and the existing Menu, Item Details, Edit, and theme behavior still works.
+2. As an Order Taker, open New Order, switch layouts, choose active dishes, and enter table or takeaway and dish notes. Reopen the app and verify the same account restores the draft while another account opens only its own draft.
+3. After hosted reads are authorized, check a gallery thumbnail and its full image under both roles and check that the Order Taker sees only their own order IDs. Background and resume each operational workspace and confirm the offline recovery behavior.
+4. After write scope is approved, use designated test records to verify the Chef transitions, Order Taker cancellation and completion, stale revisions, and replay of an interrupted submission. Exercise gallery upload, reorder, alt text, cover, replacement, and deletion only on the approved test item.
 
 ## 2026-12-16 Phase 03 Milestone 04 Stage D closure
 

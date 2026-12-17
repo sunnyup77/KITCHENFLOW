@@ -52,6 +52,11 @@ void reportStartupTiming(String milestone, Stopwatch timer) {
   );
 }
 
+void reportPhotoSelection(String stage, {int? count}) {
+  if (!kDebugMode) return;
+  debugPrint('KitchenFlowPhotos $stage${count == null ? '' : ' count=$count'}');
+}
+
 void installUnhandledErrorReporting() {
   ErrorWidget.builder = (_) => const Center(
     child: Text('Something went wrong.', textDirection: TextDirection.ltr),

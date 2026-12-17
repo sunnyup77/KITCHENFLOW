@@ -121,7 +121,14 @@ Widget menuFixtureApp(
               .authorizeOrderTaker,
           reportFailure: (_, _) {},
           adapter: transport,
-          allowedOperations: allowedOperations,
+          allowedOperations:
+              allowedOperations ??
+              const {
+                FoodSetuOperation.me,
+                FoodSetuOperation.listMenu,
+                FoodSetuOperation.createMenuItem,
+                FoodSetuOperation.updateMenuItem,
+              },
         );
         ref.onDispose(client.close);
         return client;

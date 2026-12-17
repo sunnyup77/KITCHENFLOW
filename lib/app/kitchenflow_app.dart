@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../core/session/session_controller.dart';
 import '../design/prototype_theme.dart';
 import '../features/auth/auth_controller.dart';
+import '../features/orders/order_notifications.dart';
+import '../features/orders/orders_screen.dart';
 import 'router/app_router.dart';
 import 'startup_transition.dart';
 import 'theme_mode_provider.dart';
@@ -39,13 +41,14 @@ class _KitchenFlowAppState extends ConsumerState<KitchenFlowApp> {
   Widget build(BuildContext context) {
     final status = ref.watch(authControllerProvider);
     final verifying = _starting || status.isBusy(AuthAction.restore);
+    final router = ref.watch(appRouterProvider);
     return MaterialApp.router(
       title: 'KitchenFlow',
       debugShowCheckedModeBanner: false,
       theme: _lightTheme,
       darkTheme: _darkTheme,
       themeMode: ref.watch(themeModeProvider),
-      routerConfig: ref.watch(appRouterProvider),
+      routerConfig: router,
       builder: kIsWeb
           ? null
           : (context, child) => StartupTransition(
@@ -53,7 +56,15 @@ class _KitchenFlowAppState extends ConsumerState<KitchenFlowApp> {
               firstFramePresented: widget.firstFramePresented,
               message:
                   status.loadingMessage ?? AuthAction.restore.loadingMessage,
-              child: child!,
+              child: OrderNotificationLayer(
+                child: child!,
+                onOpen: (order) =>
+                    router.routerDelegate.navigatorKey.currentState?.push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => OrderDetailScreen(initial: order),
+                      ),
+                    ),
+              ),
             ),
     );
   }

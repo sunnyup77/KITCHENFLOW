@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 sealed class FoodImageSource {
   const FoodImageSource();
 }
@@ -10,6 +12,12 @@ final class AssetFoodImage extends FoodImageSource {
   const AssetFoodImage(this.path);
 
   final String path;
+}
+
+final class MemoryFoodImage extends FoodImageSource {
+  const MemoryFoodImage(this.bytes);
+
+  final Uint8List bytes;
 }
 
 final class HttpsFoodImage extends FoodImageSource {

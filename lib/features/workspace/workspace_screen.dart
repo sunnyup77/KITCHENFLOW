@@ -9,6 +9,11 @@ import '../../design/prototype_theme.dart';
 import 'order_taker_home.dart';
 import 'order_taker_profile.dart';
 import '../menu/menu_screen.dart';
+import '../menu/menu_repository.dart';
+import '../orders/new_order_screen.dart';
+import '../orders/order_notifications.dart';
+import '../orders/order_repository.dart';
+import '../orders/orders_screen.dart';
 import 'workspace_header.dart';
 
 enum _Destination {
@@ -129,6 +134,19 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
                   displayName: widget.displayName,
                   role: widget.role,
                   localDate: ref.read(sessionClockProvider)().toLocal(),
+                  onOrders: () => _select(1),
+                  onMenu: () => _select(2),
+                  onNewOrder: ref.watch(menuRepositoryProvider).canRead
+                      ? () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => NewOrderScreen(
+                              onOrderPlaced: () {
+                                if (mounted) _select(1);
+                              },
+                            ),
+                          ),
+                        )
+                      : null,
                 ),
                 _Destination.profile when orderTaker => OrderTakerProfile(
                   displayName: widget.displayName,
@@ -137,6 +155,16 @@ class _WorkspaceScreenState extends ConsumerState<WorkspaceScreen> {
                   onSignOut: widget.onSignOut,
                 ),
                 _Destination.menu when orderTaker => const MenuScreen(),
+                _Destination.orders || _Destination.kitchen
+                    when ref.watch(orderRepositoryProvider)?.canRead ?? false =>
+                  OrdersScreen(key: ValueKey(destination), role: widget.role),
+                _Destination.history
+                    when ref.watch(orderRepositoryProvider)?.canRead ?? false =>
+                  OrdersScreen(
+                    key: ValueKey(destination),
+                    role: widget.role,
+                    history: true,
+                  ),
                 _ => _WorkspaceContent(
                   role: widget.role,
                   destination: destination,
@@ -220,6 +248,8 @@ class _WorkspaceContent extends StatelessWidget {
                           const Text(
                             'Your workspace access is assigned by FoodSetu.',
                           ),
+                          const SizedBox(height: LayoutTokens.small),
+                          OrderSoundSwitch(role: role),
                           const SizedBox(height: LayoutTokens.large),
                           OutlinedButton.icon(
                             onPressed: onSignOut,

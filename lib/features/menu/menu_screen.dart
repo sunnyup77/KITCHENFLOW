@@ -5,13 +5,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/errors/app_failure.dart';
 import '../../core/session/session_controller.dart';
-import '../../design/food_image.dart';
 import '../../design/prototype_components.dart';
 import '../../design/prototype_theme.dart';
 import '../../design/skeleton_shimmer.dart';
 import 'menu_controller.dart';
 import 'menu_details_screen.dart';
 import 'menu_editor.dart';
+import 'menu_image_widgets.dart';
 import 'menu_item.dart';
 import 'menu_layout.dart';
 import 'menu_repository.dart';
@@ -563,14 +563,14 @@ class _MenuCard extends StatelessWidget {
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Expanded(child: FoodImage()),
+                  Expanded(child: MenuCover(item.id)),
                   const SizedBox(height: LayoutTokens.tight),
                   information,
                 ],
               )
             : Row(
                 children: [
-                  const FoodImage(width: 72, height: 56),
+                  MenuCover(item.id, width: 72, height: 56),
                   const SizedBox(width: LayoutTokens.small),
                   Expanded(child: information),
                   if (edit == null) const Icon(Icons.chevron_right),

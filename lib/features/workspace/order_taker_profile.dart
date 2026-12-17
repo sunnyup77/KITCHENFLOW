@@ -7,6 +7,7 @@ import '../../core/session/session_state.dart';
 import '../../design/prototype_components.dart';
 import '../../design/prototype_theme.dart';
 import '../../design/sliding_segmented_control.dart';
+import '../orders/order_notifications.dart';
 
 class OrderTakerProfile extends ConsumerStatefulWidget {
   const OrderTakerProfile({
@@ -152,6 +153,11 @@ class _OrderTakerProfileState extends ConsumerState<OrderTakerProfile> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         const _AppearanceSection(),
+                        const SizedBox(height: gap),
+                        _ProfileSection(
+                          title: 'Notifications',
+                          children: [OrderSoundSwitch(role: widget.role)],
+                        ),
                         const SizedBox(height: gap),
                         const _AboutSection(),
                         const SizedBox(height: gap),

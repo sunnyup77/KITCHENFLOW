@@ -1,5 +1,27 @@
 # Changelog
 
+## Operational development checkpoint — 2026-12-17
+
+- Consolidated the 19-operation integration, image upload fix, Cart and order workflows, centralized foreground notifications and synchronization, and final Chef interaction refinements into the authorized local checkpoint.
+- Recorded pending physical acceptance and company publication permission. Hosted image and order operations are enabled through the existing Android debug flags for owner-operated testing.
+
+## Chef interaction refinement
+
+- Moved Chef swipe actions into a bottom safe area, added the ready slider, and consolidated accessible alternatives. Added rejection quick reasons and close cancellation while retaining explicit confirmation and UTF-8 byte validation.
+
+- Added full-width swipe confirmation for Chef preparation and rejection, accessible confirmation alternatives, larger item thumbnails and quantity typography, and Kitchen status chips below search.
+
+## Order notification and synchronization update
+
+- Consolidated the screen polling loops into one authenticated account feed with automatic dashboard and detail updates, lifecycle cancellation, bounded reconciliation, failure backoff, and manual refresh.
+- Added Chef new-order and Order Taker ready sounds, cancellation and rejection alerts, preparation feedback, actionable order notifications, and account-specific Profile sound preferences.
+
+## Functional workflow implementation — 2026-12-16
+
+- Added gallery retrieval, protected image downloads and revision-aware image management using the eight FoodSetu Lite image routes.
+- Added New Order, secure cart drafts, exact-payload order recovery, own-order management, Chef queues and history, dashboard data, and foreground synchronization.
+- Kept cross-staff access and the new hosted operation opt-ins disabled pending approval and live verification.
+
 ## Phase 03 Milestone 04 Stage D completed and owner-approved — 2026-12-16
 
 - Recorded owner approval of the operational Menu and authorized the local checkpoint.

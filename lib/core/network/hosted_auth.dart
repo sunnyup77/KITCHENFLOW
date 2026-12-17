@@ -32,6 +32,29 @@ enum HostedAuth {
       this == menuReadReview || this == menuManagement,
     FoodSetuOperation.createMenuItem ||
     FoodSetuOperation.updateMenuItem => this == menuManagement,
-    _ => false,
+    FoodSetuOperation.listImages || FoodSetuOperation.imageFile =>
+      this != disabled &&
+          const bool.fromEnvironment('KITCHENFLOW_HOSTED_IMAGE_READ_REVIEW'),
+    FoodSetuOperation.uploadImages ||
+    FoodSetuOperation.editImage ||
+    FoodSetuOperation.deleteImage ||
+    FoodSetuOperation.replaceImage ||
+    FoodSetuOperation.selectImageCover ||
+    FoodSetuOperation.reorderImages =>
+      this != disabled &&
+          const bool.fromEnvironment('KITCHENFLOW_HOSTED_IMAGE_READ_REVIEW') &&
+          const bool.fromEnvironment(
+            'KITCHENFLOW_HOSTED_IMAGE_MUTATION_REVIEW',
+          ),
+    FoodSetuOperation.createOrder =>
+      this != disabled &&
+          const bool.fromEnvironment('KITCHENFLOW_HOSTED_ORDER_CREATE_REVIEW'),
+    FoodSetuOperation.listOrders || FoodSetuOperation.orderDetails =>
+      this != disabled &&
+          const bool.fromEnvironment('KITCHENFLOW_HOSTED_ORDER_READ_REVIEW'),
+    FoodSetuOperation.updateOrderStatus =>
+      this != disabled &&
+          const bool.fromEnvironment('KITCHENFLOW_HOSTED_ORDER_READ_REVIEW') &&
+          const bool.fromEnvironment('KITCHENFLOW_HOSTED_ORDER_STATUS_REVIEW'),
   };
 }

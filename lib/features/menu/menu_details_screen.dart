@@ -4,12 +4,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/errors/app_failure.dart';
 import '../../core/session/session_controller.dart';
 import '../../core/session/session_state.dart';
-import '../../design/food_image.dart';
 import '../../design/prototype_components.dart';
 import '../../design/prototype_theme.dart';
 import '../../design/skeleton_shimmer.dart';
 import 'menu_controller.dart';
+import 'manage_menu_images.dart';
 import 'menu_editor.dart';
+import 'menu_image_widgets.dart';
+import 'menu_images.dart';
 import 'menu_item.dart';
 import 'menu_repository.dart';
 
@@ -109,7 +111,7 @@ class MenuItemDetailsScreen extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // The cover uses the shared image surface until gallery data is available.
-        const FoodImage(aspectRatio: 16 / 10, semanticLabel: 'Food image'),
+        MenuCover(item.id, aspectRatio: 16 / 10),
         const SizedBox(height: LayoutTokens.medium),
         PrototypeCard(
           child: Column(
@@ -157,6 +159,19 @@ class MenuItemDetailsScreen extends ConsumerWidget {
                   label: const Text('Edit'),
                 ),
               ],
+              if (ref.watch(menuImagesRepositoryProvider).canRead)
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.of(context).push<void>(
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          ManageMenuImages(menuId: item.id, name: item.name),
+                    ),
+                  ),
+                  icon: const Icon(Icons.photo_library_outlined),
+                  label: Text(
+                    canManageMenuImages(ref) ? 'Manage images' : 'View images',
+                  ),
+                ),
             ],
           ),
         ),

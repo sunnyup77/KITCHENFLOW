@@ -22,7 +22,9 @@ final class FakeTransport implements HttpClientAdapter {
     requestBodies.add(
       requestStream == null
           ? null
-          : await utf8.decoder.bind(requestStream).join(),
+          : await const Utf8Decoder(allowMalformed: true)
+                .bind(requestStream)
+                .join(),
     );
     return respond(options);
   }

@@ -2,15 +2,15 @@
 
 Smart Orders. Smooth Kitchens.
 
-KitchenFlow is one Android-first Flutter application for restaurant order takers and chefs, backed by FoodSetu. Multiple staff members can work simultaneously. The intended workflow includes restaurant-wide order access for order takers after backend authorization is verified, plus basic table identification in existing order notes. Operational access requires connectivity. Alerts are visual and foreground-only.
+KitchenFlow is one Android-first Flutter application for restaurant order takers and chefs, backed by FoodSetu. Multiple staff members can work simultaneously. The intended workflow includes restaurant-wide order access for order takers after backend authorization is verified, plus basic table identification in existing order notes. Operational access requires connectivity. Foreground alerts include role-specific optional sounds and actionable visual notifications.
 
 ## Project status
 
-Phase 03 Milestones 01 through 03 and Milestone 04 Stages A through D are complete and owner-approved. The opt-in Android debug build supports live Menu retrieval, creation, editing, and availability changes for verified Order Takers. Stage E requires separate approval. Phase 04 acceptance retains its own gate.
+Phase 03 Milestones 01 through 03 and Milestone 04 Stages A through D are complete and owner-approved. Subsequent owner-authorized implementation adds all 19 FoodSetu Lite operations, image management, New Order and Cart, own-order management, Chef workflows, centralized synchronization, notifications, and Chef interaction refinements. Live operations require the approved Android debug build flags and verified staff role. Physical acceptance and production phase gates remain open.
 
 Android is the production target. Web supports design review of sign-in and registration in both themes. Staff workspaces require a verified session, and live Web authentication remains disabled. The temporary Android application ID is `com.example.kitchenflow` and the minimum Android version is API 24. See [project progress](docs/10_PROJECT_PROGRESS.md) and [known issues](docs/12_KNOWN_ISSUES.md) for verification results and approval gates.
 
-Company authorization is required before storing or sharing FoodSetu API materials and branding through GitHub. Keep the materials private pending authorization. Keep credentials, populated Postman environments, and signing material out of Git. Keep API fixtures and test doubles in isolated automated tests. The approved hosted Android authentication and Menu operations are exceptions to the staging requirement. Autonomous live mutation testing still requires explicit approval of the exact operation and record.
+Company authorization is required before storing or sharing FoodSetu API materials and branding through GitHub. Keep the materials private pending authorization. Keep credentials, populated Postman environments, and signing material out of Git. Keep API fixtures and test doubles in isolated automated tests. The owner authorized hosted Android operations for manual testing, including image and order writes. Autonomous live mutation testing still requires explicit approval of the exact operation and record.
 
 ## Start
 

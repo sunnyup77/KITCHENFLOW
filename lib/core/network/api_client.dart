@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
@@ -16,6 +19,13 @@ abstract interface class AuthorizedRequest {
 }
 
 typedef AuthorizeRequest = AuthorizedRequest? Function(void Function() cancel);
+
+typedef ImageFileResponse = ({
+  Uint8List? bytes,
+  String? etag,
+  String? mimeType,
+  bool noStore,
+});
 
 final class ApiClient {
   static const _authorizationKey = 'kitchenflow.authorization';
@@ -119,29 +129,114 @@ final class ApiClient {
   Future<T> request<T>(
     FoodSetuEndpoint endpoint, {
     required T Function(Object?) decode,
-    Map<String, Object?>? body,
+    Object? body,
     CancelToken? cancelToken,
-  }) =>
-      _request(endpoint, decode: decode, body: body, cancelToken: cancelToken);
+    ProgressCallback? onSendProgress,
+  }) => _request<T, String>(
+    endpoint,
+    body: body,
+    cancelToken: cancelToken,
+    onSendProgress: onSendProgress,
+    parse: (response) => decodeApiResponse(
+      endpoint.operation,
+      response.statusCode!,
+      response.data,
+      decode,
+    ),
+  );
+
+  Future<ImageFileResponse> imageFile(
+    FoodSetuEndpoint endpoint, {
+    String? etag,
+    required int maxBytes,
+    CancelToken? cancelToken,
+  }) {
+    if (endpoint.operation != FoodSetuOperation.imageFile || maxBytes <= 0) {
+      throw const AppFailure(FailureKind.invalidRequest);
+    }
+    return _request<ImageFileResponse, ResponseBody>(
+      endpoint,
+      cancelToken: cancelToken,
+      responseType: ResponseType.stream,
+      headers: {
+        'Accept': 'image/jpeg, image/png, application/json',
+        'If-None-Match': ?etag,
+      },
+      parse: (response) async {
+        final status = response.statusCode!;
+        final stream = response.data?.stream;
+        final returnedTag = response.headers.value('etag');
+        final mime = response.headers
+            .value('content-type')
+            ?.split(';')
+            .first
+            .trim();
+        final noStore =
+            response.headers
+                .value('cache-control')
+                ?.split(',')
+                .any((entry) => entry.trim().toLowerCase() == 'no-store') ??
+            false;
+        if (status == 304 && etag != null) {
+          await stream?.listen(null).cancel();
+          return (
+            bytes: null,
+            etag: returnedTag ?? etag,
+            mimeType: null,
+            noStore: noStore,
+          );
+        }
+        if (status != 200 ||
+            stream == null ||
+            (mime != 'image/jpeg' && mime != 'image/png')) {
+          await stream?.listen(null).cancel();
+          if (status >= 400) throw AppFailure.fromHttp(status);
+          throw AppFailure(FailureKind.invalidResponse, statusCode: status);
+        }
+        final bytes = BytesBuilder(copy: false);
+        await for (final chunk in stream) {
+          if (bytes.length + chunk.length > maxBytes) {
+            throw const AppFailure(FailureKind.payloadTooLarge);
+          }
+          bytes.add(chunk);
+        }
+        if (bytes.isEmpty) throw const AppFailure(FailureKind.invalidResponse);
+        return (
+          bytes: bytes.takeBytes(),
+          etag: returnedTag,
+          mimeType: mime,
+          noStore: noStore,
+        );
+      },
+    );
+  }
 
   /// A stored candidate can prove its identity only through GET /me.
   Future<T> verifyCandidate<T>({
     required AuthorizeRequest authorize,
     required T Function(Object?) decode,
     required CancelToken cancelToken,
-  }) => _request(
+  }) => _request<T, String>(
     FoodSetuEndpoint(FoodSetuOperation.me),
-    decode: decode,
+    parse: (response) => decodeApiResponse(
+      FoodSetuOperation.me,
+      response.statusCode!,
+      response.data,
+      decode,
+    ),
     cancelToken: cancelToken,
     authorizeCandidate: authorize,
   );
 
-  Future<T> _request<T>(
+  Future<T> _request<T, B>(
     FoodSetuEndpoint endpoint, {
-    required T Function(Object?) decode,
-    Map<String, Object?>? body,
+    required FutureOr<T> Function(Response<B>) parse,
+    Object? body,
     CancelToken? cancelToken,
     AuthorizeRequest? authorizeCandidate,
+    ProgressCallback? onSendProgress,
+    ResponseType? responseType,
+    Map<String, Object?>? headers,
   }) async {
     final operation = endpoint.operation;
     final cancellation = cancelToken ?? CancelToken();
@@ -156,11 +251,14 @@ final class ApiClient {
         throw const AppFailure(FailureKind.networkDisabled);
       }
       final destination = endpoint.resolve(_config);
-      if (operation.jsonBody != (body != null)) {
+      final json = body is Map && body.keys.every((key) => key is String);
+      if (operation.jsonBody != json ||
+          operation.multipart != (body is FormData) ||
+          (body != null && !operation.jsonBody && !operation.multipart)) {
         throw const AppFailure(FailureKind.invalidRequest);
       }
       if (!operation.public) {
-        final authorize = operation.isMenu
+        final authorize = operation.requiresOrderTaker
             ? _authorizeMenu
             : authorizeCandidate ?? _authorize;
         authorization = authorize?.call(cancellation.cancel);
@@ -171,25 +269,41 @@ final class ApiClient {
 
       final dio = _dio ??= _createDio(_testAdapter);
       timer?.start();
-      final response = await dio.requestUri<String>(
+      final response = await dio.requestUri<B>(
         destination,
         data: body,
         cancelToken: cancellation,
+        onSendProgress: onSendProgress,
         options: Options(
           method: operation.method,
-          contentType: body == null ? null : Headers.jsonContentType,
+          sendTimeout: body is FormData ? const Duration(seconds: 45) : null,
+          contentType: switch (body) {
+            FormData() => Headers.multipartFormDataContentType,
+            Map() => Headers.jsonContentType,
+            _ => null,
+          },
+          responseType: responseType,
+          headers: headers,
           extra: {_authorizationKey: ?authorization},
         ),
       );
       if (_closed ||
           cancellation.isCancelled ||
           authorization?.isCurrent == false) {
+        if (response.data case final ResponseBody stream) {
+          await stream.stream.listen(null).cancel();
+        }
         throw const AppFailure(FailureKind.cancelled);
       }
       final status = response.statusCode;
       if (status == null) throw const AppFailure(FailureKind.invalidResponse);
       if (status == 401) authorization?.expireSession();
-      decoded = decodeApiResponse(operation, status, response.data, decode);
+      decoded = await parse(response);
+      if (_closed ||
+          cancellation.isCancelled ||
+          (status != 401 && authorization?.isCurrent == false)) {
+        throw const AppFailure(FailureKind.cancelled);
+      }
       if (timer != null) {
         reportHostedAuth(operation, timer, status: status);
       }

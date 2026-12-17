@@ -2,6 +2,10 @@
 
 | ID | Status | Decision |
 |---|---|---|
+| D51 | Approved 2026-12-17 | Owner authorized the final local operational-development checkpoint and a conditional push. Public sharing permission for company materials remains unresolved, so hold publication. Keep outstanding physical acceptance and production gates open. |
+| D50 | Approved 2026-12-17 | The owner authorized short role-specific order notification sounds, account-specific persisted sound preferences, actionable visual alerts, and one centralized three-second foreground order synchronizer. Initial historical records are silent. This extends D03's previous visual-only scope. Live writes remain owner-operated. |
+| D48 | Approved 2026-12-16 | Use the private 19-operation FoodSetu Lite reference for the remaining functional development. It extends the existing 11-operation backend with eight authenticated image operations and supersedes the Laravel integration assessment. Preserve the original API archive and existing authentication. |
+| D49 | Approved 2026-12-16 | Implement Order Taker list, detail, cancellation and completion for orders whose `created_by` matches the verified staff ID. Keep the restaurant-wide requirement pending documented server authorization and acceptance. Implement Chef workflows using the documented role transitions. |
 | D01 | Approved | KitchenFlow name and existing K/fork artwork. Preserve the approved art in production asset preparation. |
 | D02 | Established | Existing one-shop FoodSetu REST backend, one Flutter app, `ORDER_TAKER` and `CHEF`. |
 | D03 | Approved 2026-12-11 | Android first, English with localization readiness, light and dark themes, visual foreground alerts only, responsive mobile/tablet chef interface, full staff dashboard, text-based menu, item and overall notes, account-specific cart drafts, and accurate or explicitly partial counts. |

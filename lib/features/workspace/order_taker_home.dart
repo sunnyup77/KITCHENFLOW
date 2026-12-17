@@ -1,22 +1,32 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/session/session_state.dart';
 import '../../design/prototype_theme.dart';
+import '../orders/order_repository.dart';
+import '../orders/order_sync.dart';
+import '../orders/orders_screen.dart';
 
-class OrderTakerHome extends StatelessWidget {
+class OrderTakerHome extends ConsumerWidget {
   const OrderTakerHome({
     super.key,
     required this.displayName,
     required this.role,
     required this.localDate,
+    this.onNewOrder,
+    this.onOrders,
+    this.onMenu,
   });
 
   final String? displayName;
   final StaffRole role;
   final DateTime localDate;
+  final VoidCallback? onNewOrder;
+  final VoidCallback? onOrders;
+  final VoidCallback? onMenu;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final brand = BrandColors.of(context);
     final name = displayName?.trim() ?? '';
@@ -25,6 +35,11 @@ class OrderTakerHome extends StatelessWidget {
     final greeting = initial == null
         ? 'Welcome!'
         : 'Welcome, ${initial.toUpperCase()}${firstName.substring(initial.length)}!';
+    final available = ref.watch(orderSyncProvider) != null;
+    final feed = ref.watch(orderSyncStateProvider).asData?.value;
+    final orders = feed?.activeError == null && !(feed?.activeHasMore ?? false)
+        ? feed?.active
+        : null;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(
@@ -60,16 +75,61 @@ class OrderTakerHome extends StatelessWidget {
                 child: Text(greeting, style: theme.textTheme.headlineMedium),
               ),
               const SizedBox(height: LayoutTokens.large),
-              const _NewOrderCard(),
+              _NewOrderCard(onPressed: onNewOrder),
               const SizedBox(height: LayoutTokens.large),
               Semantics(
                 header: true,
                 child: Text('Active orders', style: theme.textTheme.titleLarge),
               ),
               const SizedBox(height: LayoutTokens.small),
-              _OrderMetrics(brand: brand),
+              _OrderMetrics(
+                brand: brand,
+                orders: orders,
+                onTap: available ? onOrders : null,
+              ),
               const SizedBox(height: LayoutTokens.medium),
-              const _UnavailableOrderService(),
+              if (available) ...[
+                Text(
+                  feed?.active == null && feed?.activeError == null
+                      ? 'Synchronizing orders…'
+                      : feed?.activeError == null
+                      ? 'Orders are up to date'
+                      : 'Synchronization interrupted',
+                ),
+                for (final order
+                    in (feed?.active ?? const <RestaurantOrder>[]).take(3))
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text('Order #${order.id}'),
+                    subtitle: Text(order.serviceLabel ?? order.status.label),
+                    trailing: Text(order.status.label),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => OrderDetailScreen(initial: order),
+                      ),
+                    ),
+                  ),
+                Wrap(
+                  spacing: LayoutTokens.small,
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: onOrders,
+                      icon: const Icon(Icons.receipt_long_outlined),
+                      label: const Text('Orders'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: onMenu,
+                      icon: const Icon(Icons.menu_book_outlined),
+                      label: const Text('Menu'),
+                    ),
+                  ],
+                ),
+              ],
+              if (!available) const _UnavailableOrderService(),
+              if (feed?.activeError != null)
+                const Text('Order counts are temporarily unavailable.'),
+              if (feed?.activeHasMore ?? false)
+                const Text('Open Orders to see additional active orders.'),
             ],
           ),
         ),
@@ -107,64 +167,81 @@ class _RoleIndicator extends StatelessWidget {
 }
 
 class _NewOrderCard extends StatelessWidget {
-  const _NewOrderCard();
+  const _NewOrderCard({this.onPressed});
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
     final brand = BrandColors.of(context);
     final theme = Theme.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: brand.artworkPanel,
-        border: Border.all(color: brand.border),
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        excludeFromSemantics: true,
+        onTap: onPressed,
         borderRadius: BorderRadius.circular(LayoutTokens.cardRadius),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(LayoutTokens.medium),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: brand.artworkPanel,
+            border: Border.all(color: brand.border),
+            borderRadius: BorderRadius.circular(LayoutTokens.cardRadius),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(LayoutTokens.medium),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: brand.accent,
-                    borderRadius: BorderRadius.circular(
-                      LayoutTokens.fieldRadius,
-                    ),
-                  ),
-                  child: SizedBox.square(
-                    dimension: LayoutTokens.touchTarget,
-                    child: Icon(Icons.post_add_rounded, color: brand.onAccent),
-                  ),
-                ),
-                const SizedBox(width: LayoutTokens.small),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Start an order', style: theme.textTheme.titleLarge),
-                      Text(
-                        'New orders require the order service.',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: brand.mutedInk,
+                Row(
+                  children: [
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: brand.accent,
+                        borderRadius: BorderRadius.circular(
+                          LayoutTokens.fieldRadius,
                         ),
                       ),
-                    ],
+                      child: SizedBox.square(
+                        dimension: LayoutTokens.touchTarget,
+                        child: Icon(
+                          Icons.post_add_rounded,
+                          color: brand.onAccent,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: LayoutTokens.small),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Start an order',
+                            style: theme.textTheme.titleLarge,
+                          ),
+                          Text(
+                            onPressed == null
+                                ? 'New orders require the order service.'
+                                : 'Choose dishes and review the order.',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: brand.mutedInk,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: LayoutTokens.small),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: onPressed,
+                    icon: const Icon(Icons.add),
+                    label: const Text('New Order'),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: LayoutTokens.small),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                onPressed: null,
-                icon: const Icon(Icons.add),
-                label: const Text('New Order'),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -172,9 +249,11 @@ class _NewOrderCard extends StatelessWidget {
 }
 
 class _OrderMetrics extends StatelessWidget {
-  const _OrderMetrics({required this.brand});
+  const _OrderMetrics({required this.brand, required this.orders, this.onTap});
 
   final BrandColors brand;
+  final List<RestaurantOrder>? orders;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -183,21 +262,25 @@ class _OrderMetrics extends StatelessWidget {
         label: 'New orders',
         icon: Icons.receipt_long_outlined,
         color: brand.accent,
+        status: OrderStatus.newOrder,
       ),
       (
         label: 'Preparing orders',
         icon: Icons.soup_kitchen_outlined,
         color: brand.warning,
+        status: OrderStatus.preparing,
       ),
       (
         label: 'Ready orders',
         icon: Icons.check_circle_outline,
         color: brand.success,
+        status: OrderStatus.ready,
       ),
       (
         label: 'Total active orders',
         icon: Icons.layers_outlined,
         color: brand.mutedInk,
+        status: null as OrderStatus?,
       ),
     ];
     return LayoutBuilder(
@@ -218,11 +301,21 @@ class _OrderMetrics extends StatelessWidget {
             for (final metric in metrics)
               SizedBox(
                 width: width,
-                child: WorkspaceMetricCard(
-                  label: metric.label,
-                  icon: metric.icon,
-                  color: metric.color,
-                  count: null,
+                child: InkWell(
+                  onTap: onTap,
+                  borderRadius: BorderRadius.circular(LayoutTokens.cardRadius),
+                  child: WorkspaceMetricCard(
+                    label: metric.label,
+                    icon: metric.icon,
+                    color: metric.color,
+                    count: orders
+                        ?.where(
+                          (order) =>
+                              metric.status == null ||
+                              order.status == metric.status,
+                        )
+                        .length,
+                  ),
                 ),
               ),
           ],

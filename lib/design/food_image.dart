@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,6 +19,7 @@ class FoodImage extends ConsumerStatefulWidget {
     this.cornerRadius = LayoutTokens.fieldRadius,
     this.fit = BoxFit.cover,
     this.semanticLabel,
+    this.loading = false,
   }) : assert(aspectRatio > 0);
 
   final FoodImageSource source;
@@ -28,6 +31,7 @@ class FoodImage extends ConsumerStatefulWidget {
 
   /// Leave unset when the adjacent item name already describes the image.
   final String? semanticLabel;
+  final bool loading;
 
   @override
   ConsumerState<FoodImage> createState() => _FoodImageState();
@@ -36,6 +40,13 @@ class FoodImage extends ConsumerStatefulWidget {
 class _FoodImageState extends ConsumerState<FoodImage> {
   var _attempt = 0;
   var _retrying = false;
+  ImageProvider<Object>? _memoryKey;
+
+  @override
+  void dispose() {
+    unawaited(_memoryKey?.evict());
+    super.dispose();
+  }
 
   Future<void> _retry(ImageProvider<Object> image) async {
     if (_retrying) return;
@@ -68,6 +79,16 @@ class _FoodImageState extends ConsumerState<FoodImage> {
 
   Widget _buildImage(BuildContext context, BoxConstraints constraints) {
     final source = widget.source;
+    if (source is! MemoryFoodImage && _memoryKey != null) {
+      unawaited(_memoryKey?.evict());
+      _memoryKey = null;
+    }
+    if (widget.loading) {
+      return ColoredBox(
+        color: BrandColors.of(context).artworkPanel,
+        child: const SkeletonShimmer(),
+      );
+    }
     if (source is NoFoodImage) {
       return _ImageSurface(
         icon: Icons.restaurant_outlined,
@@ -98,6 +119,10 @@ class _FoodImageState extends ConsumerState<FoodImage> {
             height: cacheHeight,
             policy: ResizeImagePolicy.fit,
           );
+    if (source is MemoryFoodImage && _memoryKey != resized) {
+      unawaited(_memoryKey?.evict());
+      _memoryKey = resized;
+    }
     return Image(
       key: ValueKey((resized, _attempt)),
       image: resized,

@@ -37,7 +37,9 @@ void main() {
     ) as Map<String, dynamic>;
     final paths = spec['paths'] as Map<String, dynamic>;
     final methods = <String>{};
-    for (final operation in FoodSetuOperation.values) {
+    for (final operation in FoodSetuOperation.values.where(
+      (op) => !op.isImage,
+    )) {
       final method = operation.method.toLowerCase();
       final path = '/${operation.path}';
       final definition = paths[path][method] as Map<String, dynamic>;
@@ -204,6 +206,7 @@ void main() {
         final api = ApiClient.withTestAdapter(
           config: ApiConfig(),
           authorize: (_) => TestAuthorization(),
+          authorizeMenu: (_) => TestAuthorization(),
           adapter: FakeTransport((_) => success({'id': 1}, status: status)),
         );
         addTearDown(api.close);
@@ -241,6 +244,7 @@ void main() {
       final api = ApiClient.withTestAdapter(
         config: ApiConfig(),
         authorize: (_) => lease,
+        authorizeMenu: (_) => lease,
         adapter: transport,
         reportFailure: (failure, _) => reported.add(failure),
       );

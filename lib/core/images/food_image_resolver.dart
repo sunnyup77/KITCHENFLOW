@@ -15,6 +15,7 @@ ImageProvider<Object>? resolveFoodImage(
   AssetFoodImage(:final path)
       when path.startsWith('assets/') && !path.split('/').contains('..') =>
     ExactAssetImage(path, bundle: bundle),
+  MemoryFoodImage(:final bytes) => MemoryImage(bytes),
   HttpsFoodImage() when downloads != null && downloads.allows(source) =>
     _PublicImage(source, downloads),
   _ => null,
