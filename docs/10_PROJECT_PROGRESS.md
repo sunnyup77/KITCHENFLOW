@@ -4,6 +4,12 @@
 
 **Current phase** — Phase 03, Design System. Milestones 01 through 03 and Milestone 04 Stages A through D are complete and owner-approved. The owner separately authorized the remaining functional implementation. Production acceptance gates remain open.
 
+## 2026-12-18 Order Taker quantity refinement
+
+- Added compact ADD/quantity controls in both New Order layouts and a fixed safe-area cart summary using the existing account-bound draft. Quantity changes retain item notes and limits and issue no API calls. Order Taker Orders now reuse the existing horizontal status chips while preserving History navigation.
+- Formatting, Flutter analysis, all 177 automated tests, and Git whitespace checks passed. Tests cover both layouts and themes, reduced motion, the quantity limit, returning to ADD at zero, notes, and the last item scrolling above the cart bar.
+- Installed the operational universal APK in place on the Motorola. Checked list/grid controls, the live-updating cart bar, and hiding the bar at zero using a local draft only. Restored the verification quantity to zero and regenerated the checksum-verified standalone testing APK.
+
 ## 2026-12-17 Development checkpoint
 
 - The local checkpoint covers all 19 Lite API integrations, operational image management and the preview/upload recovery fix, New Order and secure Cart, own-order and Chef workflows, one foreground synchronizer, sounds and preferences, status chips, bottom swipe actions including ready, and editable quick rejection reasons.

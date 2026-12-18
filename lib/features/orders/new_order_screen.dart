@@ -9,6 +9,7 @@ import '../../core/session/connectivity_state.dart';
 import '../../core/session/network_link_provider.dart';
 import '../../core/session/session_state.dart';
 import '../../design/kitchenflow_pulse.dart';
+import '../../design/cart_quantity_control.dart';
 import '../../design/prototype_components.dart';
 import '../../design/prototype_theme.dart';
 import '../menu/menu_image_widgets.dart';
@@ -85,23 +86,52 @@ class _NewOrderScreenState extends ConsumerState<NewOrderScreen> {
       appBar: AppBar(title: const Text('New Order')),
       bottomNavigationBar: draft == null || draft.lines.isEmpty
           ? null
-          : SafeArea(
-              minimum: const EdgeInsets.all(LayoutTokens.medium),
-              child: FilledButton.icon(
-                onPressed: _busy
-                    ? null
-                    : () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => OrderCartScreen(
-                            onOrderPlaced: widget.onOrderPlaced,
-                          ),
+          : Material(
+              color: Theme.of(context).colorScheme.surfaceContainer,
+              child: SafeArea(
+                top: false,
+                minimum: const EdgeInsets.all(LayoutTokens.medium),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Semantics(
+                        liveRegion: true,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${draft.quantity} selected',
+                              style: Theme.of(context).textTheme.labelLarge,
+                            ),
+                            Text(
+                              'Est. ${formatMenuPrice(draft.total)}',
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                          ],
                         ),
                       ),
-                icon: const Icon(Icons.shopping_basket_outlined),
-                label: Text(
-                  draft.pendingId != null
-                      ? 'Recover pending order'
-                      : 'Review cart (${draft.quantity}) · ${formatMenuPrice(draft.total)}',
+                    ),
+                    const SizedBox(width: LayoutTokens.small),
+                    Flexible(
+                      child: FilledButton(
+                        onPressed: _busy
+                            ? null
+                            : () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => OrderCartScreen(
+                                    onOrderPlaced: widget.onOrderPlaced,
+                                  ),
+                                ),
+                              ),
+                        child: Text(
+                          draft.pendingId != null
+                              ? 'Recover pending order'
+                              : 'View cart',
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -229,36 +259,20 @@ class _NewOrderScreenState extends ConsumerState<NewOrderScreen> {
             .firstOrNull
             ?.quantity ??
         0;
-    final button = IconButton.filledTonal(
-      tooltip: 'Add ${item.name}',
-      onPressed:
-          draft == null || draft.pendingId != null || _busy || count >= 99
-          ? null
-          : () => _setQuantity(draft, item, count + 1),
-      icon: const Icon(Icons.add_shopping_cart),
-    );
-    final controls = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (count > 0 && draft != null)
-          IconButton(
-            tooltip: 'Decrease ${item.name} quantity',
-            onPressed: draft.pendingId != null || _busy
-                ? null
-                : () => _setQuantity(draft, item, count - 1),
-            icon: const Icon(Icons.remove),
-          ),
-        button,
-      ],
+    final controls = CartQuantityControl(
+      quantity: count,
+      itemName: item.name,
+      enabled: draft != null && draft.pendingId == null && !_busy,
+      onChanged: (quantity) {
+        if (draft != null) _setQuantity(draft, item, quantity);
+      },
     );
     final text = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(item.name, maxLines: 2, overflow: TextOverflow.ellipsis),
-        Text(
-          '${formatMenuPrice(item.pricePaise)}${count == 0 ? '' : ' · $count in cart'}',
-        ),
+        Text(formatMenuPrice(item.pricePaise)),
       ],
     );
     return Card(

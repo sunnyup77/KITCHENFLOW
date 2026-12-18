@@ -21,6 +21,8 @@ import 'package:kitchenflow/features/orders/order_sync.dart';
 import 'package:kitchenflow/features/orders/order_notifications.dart';
 import 'package:kitchenflow/features/orders/orders_screen.dart';
 import 'package:kitchenflow/design/swipe_confirm.dart';
+import 'package:kitchenflow/design/cart_quantity_control.dart';
+import 'package:kitchenflow/features/menu/menu_layout.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/fake_session_store.dart';
@@ -125,6 +127,185 @@ Matcher _failure(FailureKind kind) =>
     isA<AppFailure>().having((error) => error.kind, 'kind', kind);
 
 void main() {
+  testWidgets(
+    'Order Taker chips preserve Orders and History navigation and filter selection',
+    (tester) async {
+      final foreground = StreamController<bool>();
+      final transport = FakeTransport(
+        (request) => success({
+          'orders': [_order(), _order(id: 47, status: 'READY')],
+          'page': 1,
+          'has_more': false,
+        }),
+      );
+      final container = _fixture(
+        transport,
+        _DraftStore(),
+        foreground: foreground.stream,
+      );
+      await _signIn(container, 7, StaffRole.orderTaker);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const MaterialApp(
+            home: Scaffold(body: OrdersScreen(role: StaffRole.orderTaker)),
+          ),
+        ),
+      );
+      foreground.add(true);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 20));
+      expect(find.byType(DropdownButtonFormField<OrderFilter>), findsNothing);
+      final ready = find.widgetWithText(ChoiceChip, 'Ready');
+      await tester.ensureVisible(ready);
+      await tester.pumpAndSettle();
+      final reads = transport.requests.length;
+      await tester.tap(ready);
+      await tester.pump();
+      expect(tester.widget<ChoiceChip>(ready).selected, isTrue);
+      expect(transport.requests.length, reads);
+      await tester.tap(find.text('History'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 20));
+      expect(find.byType(ChoiceChip), findsNothing);
+      await tester.tap(find.text('Orders').last);
+      await tester.pump();
+      expect(tester.widget<ChoiceChip>(ready).selected, isTrue);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      container.dispose();
+      unawaited(foreground.close());
+    },
+  );
+
+  for (final layout in MenuLayout.values) {
+    for (final brightness in Brightness.values) {
+      testWidgets(
+        'compact $layout cart control in $brightness preserves notes, limits and local-only updates',
+        (tester) async {
+          tester.view.devicePixelRatio = 1;
+          tester.view.physicalSize = const Size(320, 800);
+          addTearDown(tester.view.resetPhysicalSize);
+          addTearDown(tester.view.resetDevicePixelRatio);
+          final store = _DraftStore();
+          final transport = FakeTransport(
+            (_) => success([
+              for (var id = 23; id < 35; id++)
+                {
+                  'id': id,
+                  'name': id == 23 ? _line.name : 'Fixture dish $id',
+                  'price_paise': 1800,
+                  'active': 1,
+                  'created_at': _time,
+                },
+            ]),
+          );
+          final container = _fixture(transport, store);
+          await _signIn(container, 7, StaffRole.orderTaker);
+          unawaited(container.read(menuLayoutProvider.notifier).select(layout));
+          await tester.pumpWidget(
+            UncontrolledProviderScope(
+              container: container,
+              child: MaterialApp(
+                theme: ThemeData(brightness: brightness),
+                builder: (context, child) => MediaQuery(
+                  data: MediaQuery.of(context).copyWith(
+                    disableAnimations: true,
+                    padding: const EdgeInsets.only(bottom: 24),
+                  ),
+                  child: child!,
+                ),
+                home: NewOrderScreen(onOrderPlaced: () {}),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(find.text('View cart'), findsNothing);
+          final add = find.byTooltip('Add ${_line.name}');
+          await tester.tap(add);
+          await tester.pumpAndSettle();
+          expect(find.text('1 selected'), findsOneWidget);
+          final draft = container.read(orderCartProvider).requireValue;
+          await container
+              .read(orderCartProvider.notifier)
+              .save(
+                draft.withLines([
+                  (
+                    id: 23,
+                    name: _line.name,
+                    price: 1800,
+                    quantity: 98,
+                    notes: 'No onion',
+                  ),
+                ]),
+              );
+          await tester.pumpAndSettle();
+          await tester.tap(add);
+          await tester.pumpAndSettle();
+          final control = find.ancestor(
+            of: add,
+            matching: find.byType(CartQuantityControl),
+          );
+          expect(tester.getSize(control).width, lessThanOrEqualTo(120));
+          expect(find.text('99 selected'), findsOneWidget);
+          expect(
+            container.read(orderCartProvider).requireValue.lines.single.notes,
+            'No onion',
+          );
+          expect(
+            tester
+                .widget<IconButton>(find.widgetWithIcon(IconButton, Icons.add))
+                .onPressed,
+            isNull,
+          );
+          await container
+              .read(orderCartProvider.notifier)
+              .save(
+                draft.withLines([
+                  (
+                    id: 23,
+                    name: _line.name,
+                    price: 1800,
+                    quantity: 1,
+                    notes: 'No onion',
+                  ),
+                ]),
+              );
+          await tester.pumpAndSettle();
+          await tester.tap(find.byTooltip('Decrease ${_line.name} quantity'));
+          await tester.pumpAndSettle();
+          expect(find.text('View cart'), findsNothing);
+          expect(find.text('+ ADD'), findsWidgets);
+          await tester.tap(find.byTooltip('Add ${_line.name}'));
+          await tester.pumpAndSettle();
+          final scrollable = find
+              .descendant(
+                of: find.byType(
+                  layout == MenuLayout.grid ? GridView : ListView,
+                ),
+                matching: find.byType(Scrollable),
+              )
+              .first;
+          await tester.scrollUntilVisible(
+            find.text('Fixture dish 34'),
+            220,
+            scrollable: scrollable,
+          );
+          await tester.pumpAndSettle();
+          expect(
+            tester.getBottomRight(find.text('Fixture dish 34')).dy,
+            lessThan(tester.getTopLeft(find.text('View cart')).dy),
+          );
+          expect(transport.requests, hasLength(1));
+          expect(transport.requests.single.method, 'GET');
+          expect(tester.takeException(), isNull);
+          await tester.pumpWidget(const SizedBox.shrink());
+          container.dispose();
+        },
+      );
+    }
+  }
+
   for (final brightness in Brightness.values) {
     testWidgets(
       'Chef ready action stays below independently scrolling items in $brightness',
@@ -904,12 +1085,12 @@ void main() {
       expect(find.text('Unavailable fixture'), findsNothing);
       await tester.tap(find.byTooltip('Add ${_line.name}'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('Review cart (1)'), findsOneWidget);
+      expect(find.text('1 selected'), findsOneWidget);
       await tester.tap(find.byTooltip('Add ${_line.name}'));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Decrease ${_line.name} quantity'));
       await tester.pumpAndSettle();
-      await tester.tap(find.textContaining('Review cart (1)'));
+      await tester.tap(find.text('View cart'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Table or takeaway and notes'));
       await tester.pumpAndSettle();

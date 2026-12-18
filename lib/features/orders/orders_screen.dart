@@ -149,23 +149,6 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                   _ensureHistory();
                 },
               ),
-            if (canRead && !history && widget.role != StaffRole.chef)
-              DropdownButtonFormField<OrderFilter>(
-                initialValue: _filter,
-                decoration: const InputDecoration(labelText: 'Order status'),
-                items: [
-                  for (final filter in OrderFilter.values)
-                    DropdownMenuItem(
-                      value: filter,
-                      child: Text(_filterLabel(filter)),
-                    ),
-                ],
-                onChanged: (value) {
-                  if (value == null) return;
-                  setState(() => _filter = value);
-                  _ensureHistory();
-                },
-              ),
             const SizedBox(height: LayoutTokens.small),
             if (canRead)
               TextField(
@@ -176,7 +159,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                   prefixIcon: Icon(Icons.search),
                 ),
               ),
-            if (canRead && !history && widget.role == StaffRole.chef)
+            if (canRead && !history)
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(
