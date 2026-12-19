@@ -19,6 +19,7 @@ import '../menu/menu_repository.dart';
 import 'order_cart.dart';
 import 'order_repository.dart';
 import 'order_sync.dart';
+import 'order_service_editor.dart';
 
 final _orderMenu = FutureProvider.autoDispose<List<MenuItem>>((ref) {
   if (ref.watch(networkLinkProvider).asData?.value == NetworkLink.unavailable) {
@@ -315,6 +316,9 @@ class OrderCartScreen extends ConsumerStatefulWidget {
 
 class _OrderCartScreenState extends ConsumerState<OrderCartScreen> {
   bool _working = false;
+  bool _detailsSaving = false;
+  bool _detailsSaveFailed = false;
+  final _checkoutContentKey = GlobalKey();
   String? _message;
   RestaurantOrder? _receipt;
 
@@ -335,6 +339,17 @@ class _OrderCartScreenState extends ConsumerState<OrderCartScreen> {
 
   void _save(OrderCart cart) =>
       _perform(() => ref.read(orderCartProvider.notifier).save(cart));
+
+  Future<void> _submitOrder() async {
+    if (_detailsSaving || _detailsSaveFailed) return;
+    await _perform(() async {
+      final order = await ref.read(orderCartProvider.notifier).submit();
+      if (mounted) {
+        ref.read(orderSyncProvider)?.acceptMutation(order);
+        setState(() => _receipt = order);
+      }
+    });
+  }
 
   Future<void> _clear() async {
     final confirmed = await showDialog<bool>(
@@ -368,8 +383,128 @@ class _OrderCartScreenState extends ConsumerState<OrderCartScreen> {
         ref.watch(networkLinkProvider).asData?.value == NetworkLink.unavailable;
     final pending = draft?.pendingId != null;
     final receipt = repository == null || offline ? null : _receipt;
+    final locked = pending || _working || _detailsSaving;
+    final content = <Widget>[
+      if (receipt != null) ...[
+        Text(
+          'Order #${receipt.id}',
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
+        Text(receipt.status.label),
+        if (receipt.serviceLabel case final label?) Text(label),
+        if (receipt.total case final total?) Text(formatMenuPrice(total)),
+        const SizedBox(height: 16),
+        FilledButton(
+          onPressed: () {
+            Navigator.of(context).popUntil((route) => route.isFirst);
+            widget.onOrderPlaced();
+          },
+          child: const Text('View orders'),
+        ),
+      ] else if (draft != null) ...[
+        if (pending)
+          const Padding(
+            padding: EdgeInsets.only(bottom: 12),
+            child: Text(
+              'An earlier submission may have reached the kitchen. Recover it with the same saved details.',
+            ),
+          ),
+        OrderServiceEditor(
+          cart: draft,
+          enabled: !_working && !offline,
+          onSavingChanged: (value) {
+            if (mounted && _detailsSaving != value) {
+              setState(() => _detailsSaving = value);
+            }
+          },
+          onSaveErrorChanged: (value) {
+            if (mounted && _detailsSaveFailed != value) {
+              setState(() => _detailsSaveFailed = value);
+            }
+          },
+        ),
+        const SizedBox(height: 20),
+        Text('Order summary', style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: 8),
+        for (final line in draft.lines)
+          Card(
+            child: ListTile(
+              leading: SizedBox.square(
+                dimension: 48,
+                child: MenuCover(line.id),
+              ),
+              title: Text('${line.quantity} \u00d7 ${line.name}'),
+              subtitle: Text(
+                [
+                  formatMenuPrice(line.quantity * line.price),
+                  if (line.notes.isNotEmpty) line.notes,
+                ].join('\n'),
+              ),
+              onTap: locked
+                  ? null
+                  : () async {
+                      final next = await showDialog<CartLine>(
+                        context: context,
+                        builder: (_) => _LineDialog(line: line),
+                      );
+                      if (next != null && mounted) {
+                        _save(
+                          draft.withLines([
+                            for (final row in draft.lines)
+                              row.id == line.id ? next : row,
+                          ]),
+                        );
+                      }
+                    },
+              trailing: IconButton(
+                tooltip: 'Remove ${line.name}',
+                icon: const Icon(Icons.remove_circle_outline),
+                onPressed: locked
+                    ? null
+                    : () => _save(
+                        draft.withLines(
+                          draft.lines
+                              .where((row) => row.id != line.id)
+                              .toList(),
+                        ),
+                      ),
+              ),
+            ),
+          ),
+        if (_message case final message?)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Text(
+              message,
+              style: TextStyle(color: BrandColors.of(context).error),
+            ),
+          ),
+        if (!canSubmit)
+          const Text('Order submission is unavailable in this build.'),
+        if (offline)
+          const Text('You\u2019re offline. The draft stays on this device.'),
+      ] else
+        const Text('The cart is unavailable.'),
+    ];
+    final footer = receipt != null || draft == null
+        ? null
+        : _CheckoutSubmitBar(
+            draft: draft,
+            working: _working,
+            savingDetails: _detailsSaving,
+            saveFailed: _detailsSaveFailed,
+            onSubmit:
+                !canSubmit ||
+                    offline ||
+                    _working ||
+                    _detailsSaving ||
+                    _detailsSaveFailed ||
+                    draft.validation != null
+                ? null
+                : _submitOrder,
+          );
     return PopScope(
-      canPop: !_working,
+      canPop: !_working && !_detailsSaving,
       child: Scaffold(
         appBar: AppBar(
           title: Text(receipt == null ? 'Review order' : 'Order received'),
@@ -377,7 +512,7 @@ class _OrderCartScreenState extends ConsumerState<OrderCartScreen> {
             if (receipt == null && draft != null && !pending)
               IconButton(
                 tooltip: 'Clear cart',
-                onPressed: _working || draft.lines.isEmpty ? null : _clear,
+                onPressed: locked || draft.lines.isEmpty ? null : _clear,
                 icon: const Icon(Icons.delete_outline),
               ),
           ],
@@ -386,135 +521,25 @@ class _OrderCartScreenState extends ConsumerState<OrderCartScreen> {
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 680),
-              child: ListView(
-                padding: const EdgeInsets.all(LayoutTokens.medium),
-                children: [
-                  if (receipt != null) ...[
-                    Text(
-                      'Order #${receipt.id}',
-                      style: Theme.of(context).textTheme.headlineSmall,
-                    ),
-                    Text(receipt.status.label),
-                    if (receipt.serviceLabel case final label?) Text(label),
-                    if (receipt.total case final total?)
-                      Text(formatMenuPrice(total)),
-                    const SizedBox(height: LayoutTokens.medium),
-                    FilledButton(
-                      onPressed: () {
-                        Navigator.of(context)
-                            .popUntil((route) => route.isFirst);
-                        widget.onOrderPlaced();
-                      },
-                      child: const Text('View orders'),
-                    ),
-                  ] else if (draft != null) ...[
-                    if (pending)
-                      const Text(
-                        'An earlier submission may have reached the kitchen. Recover it with the same saved details.',
-                      ),
-                    for (final line in draft.lines)
-                      Card(
-                        child: ListTile(
-                          leading: SizedBox.square(
-                            dimension: 48,
-                            child: MenuCover(line.id),
-                          ),
-                          title: Text('${line.quantity} × ${line.name}'),
-                          subtitle: Text(
-                            [
-                              formatMenuPrice(line.quantity * line.price),
-                              if (line.notes.isNotEmpty) line.notes,
-                            ].join('\n'),
-                          ),
-                          onTap: pending || _working
-                              ? null
-                              : () async {
-                                  final next = await showDialog<CartLine>(
-                                    context: context,
-                                    builder: (_) => _LineDialog(line: line),
-                                  );
-                                  if (next != null && mounted) {
-                                    _save(
-                                      draft.withLines([
-                                        for (final row in draft.lines)
-                                          row.id == line.id ? next : row,
-                                      ]),
-                                    );
-                                  }
-                                },
-                          trailing: IconButton(
-                            tooltip: 'Remove ${line.name}',
-                            onPressed: pending || _working
-                                ? null
-                                : () => _save(
-                                    draft.withLines(
-                                      draft.lines
-                                          .where((row) => row.id != line.id)
-                                          .toList(),
-                                    ),
-                                  ),
-                            icon: const Icon(Icons.remove_circle_outline),
-                          ),
-                        ),
-                      ),
-                    ListTile(
-                      title: const Text('Table or takeaway and notes'),
-                      subtitle: Text(
-                        draft.reference.isEmpty
-                            ? 'Add service details'
-                            : draft.overallNotes,
-                      ),
-                      trailing: const Icon(Icons.edit_outlined),
-                      onTap: pending || _working
-                          ? null
-                          : () async {
-                              final updated = await showDialog<OrderCart>(
-                                context: context,
-                                builder: (_) => _OrderNotesDialog(cart: draft),
-                              );
-                              if (updated != null && mounted) _save(updated);
-                            },
-                    ),
-                    ListTile(
-                      title: const Text('Estimated subtotal and total'),
-                      trailing: Text(formatMenuPrice(draft.total)),
-                    ),
-                    if (_message case final message?) Text(message),
-                    if (!canSubmit)
-                      const Text(
-                        'Order submission is unavailable in this build.',
-                      ),
-                    if (offline)
-                      const Text(
-                        'You’re offline. The draft stays on this device.',
-                      ),
-                    if (_working)
-                      const Center(
-                        child: KitchenFlowPulse(message: 'Saving order'),
-                      ),
-                    FilledButton(
-                      onPressed:
-                          !canSubmit ||
-                              offline ||
-                              _working ||
-                              draft.lines.isEmpty
-                          ? null
-                          : () => _perform(() async {
-                              final order = await ref
-                                  .read(orderCartProvider.notifier)
-                                  .submit();
-                              if (mounted) {
-                                ref
-                                    .read(orderSyncProvider)
-                                    ?.acceptMutation(order);
-                                setState(() => _receipt = order);
-                              }
-                            }),
-                      child: Text(pending ? 'Recover order' : 'Submit order'),
-                    ),
-                  ] else
-                    const Text('The cart is unavailable.'),
-                ],
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  // The Scaffold resizes this column above the keyboard. Very short
+                  // viewports keep the footer in the same scroll view instead.
+                  final compact = constraints.maxHeight < 320;
+                  final list = ListView(
+                    key: _checkoutContentKey,
+                    padding: const EdgeInsets.all(16),
+                    children: [...content, if (compact) ?footer],
+                  );
+                  return compact
+                      ? list
+                      : Column(
+                          children: [
+                            Expanded(child: list),
+                            ?footer,
+                          ],
+                        );
+                },
               ),
             ),
           ),
@@ -522,6 +547,82 @@ class _OrderCartScreenState extends ConsumerState<OrderCartScreen> {
       ),
     );
   }
+}
+
+class _CheckoutSubmitBar extends StatelessWidget {
+  const _CheckoutSubmitBar({
+    required this.draft,
+    required this.working,
+    required this.savingDetails,
+    required this.saveFailed,
+    required this.onSubmit,
+  });
+  final OrderCart draft;
+  final bool working;
+  final bool savingDetails;
+  final bool saveFailed;
+  final VoidCallback? onSubmit;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    key: const ValueKey('checkout-submit-bar'),
+    color: BrandColors.of(context).card,
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (draft.validation case final issue?) ...[
+            Text(
+              issue,
+              style: TextStyle(color: BrandColors.of(context).mutedInk),
+            ),
+            const SizedBox(height: 8),
+          ],
+          if (saveFailed)
+            const Text('Save service details successfully before submitting.'),
+          if (working)
+            const KitchenFlowPulse(message: 'Saving order', compact: true),
+          if (savingDetails) const Text('Saving service details…'),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final total = Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('Estimated total'),
+                  Text(
+                    formatMenuPrice(draft.total),
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ],
+              );
+              final button = FilledButton(
+                onPressed: onSubmit,
+                child: Text(
+                  draft.pendingId != null ? 'Recover order' : 'Submit order',
+                ),
+              );
+              return constraints.maxWidth < 360 ||
+                      MediaQuery.textScalerOf(context).scale(1) > 1.3
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [total, const SizedBox(height: 8), button],
+                    )
+                  : Row(
+                      children: [
+                        Expanded(child: total),
+                        const SizedBox(width: 12),
+                        button,
+                      ],
+                    );
+            },
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _LineDialog extends StatefulWidget {
@@ -589,86 +690,6 @@ class _LineDialogState extends State<_LineDialog> {
             quantity: _quantity,
             notes: _notes,
           ));
-        },
-        child: const Text('Save'),
-      ),
-    ],
-  );
-}
-
-class _OrderNotesDialog extends StatefulWidget {
-  const _OrderNotesDialog({required this.cart});
-  final OrderCart cart;
-  @override
-  State<_OrderNotesDialog> createState() => _OrderNotesDialogState();
-}
-
-class _OrderNotesDialogState extends State<_OrderNotesDialog> {
-  late OrderService _service = widget.cart.service;
-  late String _reference = widget.cart.reference;
-  late String _notes = widget.cart.notes;
-  String? _failure;
-
-  @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Service details'),
-    content: SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          DropdownButtonFormField<OrderService>(
-            initialValue: _service,
-            decoration: const InputDecoration(labelText: 'Order type'),
-            items: const [
-              DropdownMenuItem(value: OrderService.table, child: Text('Table')),
-              DropdownMenuItem(
-                value: OrderService.takeaway,
-                child: Text('Takeaway'),
-              ),
-            ],
-            onChanged: (value) => setState(() => _service = value!),
-          ),
-          TextFormField(
-            initialValue: _reference,
-            decoration: InputDecoration(
-              labelText: _service == OrderService.table
-                  ? 'Table number'
-                  : 'Takeaway reference',
-            ),
-            onChanged: (value) => _reference = value,
-          ),
-          TextFormField(
-            initialValue: _notes,
-            decoration: const InputDecoration(labelText: 'Order notes'),
-            minLines: 2,
-            maxLines: 4,
-            onChanged: (value) => _notes = value,
-          ),
-          if (_failure case final failure?) Text(failure),
-        ],
-      ),
-    ),
-    actions: [
-      TextButton(
-        onPressed: () => Navigator.pop(context),
-        child: const Text('Cancel'),
-      ),
-      FilledButton(
-        onPressed: () {
-          final cart = OrderCart(
-            lines: widget.cart.lines,
-            service: _service,
-            reference: _reference.trim(),
-            notes: _notes.trim(),
-          );
-          if (cart.reference.contains(RegExp(r'[\r\n]')) ||
-              utf8.encode(cart.overallNotes).length > 500) {
-            setState(
-              () => _failure = 'Use a single-line reference and at most 500 UTF-8 bytes combined.',
-            );
-            return;
-          }
-          Navigator.pop(context, cart);
         },
         child: const Text('Save'),
       ),

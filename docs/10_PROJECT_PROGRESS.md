@@ -4,6 +4,31 @@
 
 **Current phase** — Phase 03, Design System. Milestones 01 through 03 and Milestone 04 Stages A through D are complete and owner-approved. The owner separately authorized the remaining functional implementation. Production acceptance gates remain open.
 
+## 2026-12-19 Express order checkout
+
+- Replaced the service dialog/dropdown with inline Table/Takeaway selection, numbered shortcuts and Other, optional preparation chips and additional instructions. Conflicting spice chips exclude each other. The fixed submission summary adapts to short/keyboard-constrained viewports, and local save failures prevent submission until resolved.
+- Added an account-local Table Selection setting (default 10, range 1–100). Takeaway references are generated once, saved with the existing encrypted draft, editable and restorable. They are convenience identifiers without a server uniqueness guarantee. Neither feature introduces backend table management or new wire fields.
+- Formatting, analysis, all 209 tests and the universal Android build passed. Coverage includes legacy drafts, queued edits, account preferences, 500-byte UTF-8 limits, item notes, orientation/keyboard layouts, write failure recovery and immutable submission retry payloads. Installed in place on the Motorola; table selection did not open the keyboard, and the generated reference survived rotation and a cold restart. No live order was submitted or modified. Restored the draft's original visible service/instruction values after local checks; final visual approval remains pending.
+
+## 2026-12-18 Custom voice notifications
+
+- Replaced the generated chimes with the owner's five supplied MP3s, retaining their descriptive filenames and bytes. Chef uses received/cancelled voices; Order Taker uses ready/rejected/confirmed-placement voices. Playback is local, role-bound, serialized and bounded, with the existing account sound preference and visual alerts preserved. No new API calls or dependencies were added.
+- Both profiles now offer Notification Sounds with enable/disable, labelled role-specific previews, stop controls and playing feedback. Automatic events queue behind previews without overlapping. Historical order/revision deduplication and foreground synchronization remain intact; confirmed submission/recovery sounds once, with no sound on an unconfirmed failure.
+- Formatting, analysis, all 200 automated tests, Android build and whitespace checks passed. Verified all five source hashes against the uncompressed APK assets. Installed in place, checked Chef preview playing/reset UI without visible errors, and regenerated the checksum-verified standalone APK. The owner signed in directly for review; no credentials were handled in tooling and no live order records were modified. Personal listening approval for all five voices and real event acceptance remain pending.
+
+## 2026-12-18 Chef card space optimization
+
+- Compacted Kitchen cards with order/status across the top, wrapping service reference, shared count/time footer, navigation chevron and correct item plurals. Item cards retain 28 sp names, 40 sp quantities and 88–104 dp images, with a right-aligned quantity/gallery column and an accessible narrow/large-text fallback. Notes occupy a separate section only when present.
+- Formatting, analysis, all 187 automated tests, universal Android build and whitespace checks passed. Added checks for content-sized cards, quantity alignment, wrapping, plurals, gallery taps and enlarged-text scrolling without network requests.
+- Installed in place and checked both themes and orientations on the Motorola, including an existing NEW order with preparation/rejection sliders and multiple item rows. No action was submitted and no live records were modified. Refreshed the checksum-verified standalone APK. Final visual approval and live action acceptance remain pending.
+
+## 2026-12-18 Chef kitchen display refinement
+
+- Retained the existing implementation and added Chef-only display components: 28 sp dish names, independent 40 sp quantities, 88–104 dp images, prominent service references and status, and emphasized wrapping instructions. Recognized table/takeaway prefixes display once without altering the stored notes. Order Taker presentation remains unchanged.
+- Wide landscape details use separate summary/actions and scrolling item panels. Kitchen cards adapt to multiple columns. Existing swipe controls, rejection dialog, gallery, account state, filters, revisions, notifications and foreground polling are preserved.
+- Formatting, analysis, all 183 automated tests, universal Android build and Git whitespace checks passed. Coverage includes both themes, enlarged text, long names, multiple items, quantity 99, image dimensions, notes preservation, scroll continuity, and rotation without duplicate requests or actions.
+- Installed in place on the Motorola and verified Chef session restoration, portrait and landscape details, both themes, multi-column Kitchen and read-only gallery navigation. Inspected logs showed successful reads and no unhandled or rendering error markers. No NEW or PREPARING orders were available for physical slider review; those states remain covered by isolated automated tests and await owner device acceptance. No live records were modified. Regenerated the checksum-verified standalone testing APK; final visual approval remains pending.
+
 ## 2026-12-18 Order Taker quantity refinement
 
 - Added compact ADD/quantity controls in both New Order layouts and a fixed safe-area cart summary using the existing account-bound draft. Quantity changes retain item notes and limits and issue no API calls. Order Taker Orders now reuse the existing horizontal status chips while preserving History navigation.

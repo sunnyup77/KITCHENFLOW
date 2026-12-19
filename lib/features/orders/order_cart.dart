@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
@@ -14,6 +15,7 @@ import '../../core/session/session_state.dart';
 import '../menu/menu_item.dart';
 import '../menu/menu_repository.dart';
 import 'order_repository.dart';
+import 'order_sounds.dart';
 
 abstract interface class OrderDraftStore {
   Future<String?> read(int staff);
@@ -70,12 +72,25 @@ typedef CartLine = ({
 
 enum OrderService { table, takeaway }
 
+const orderQuickInstructions = [
+  'Less spicy',
+  'Extra spicy',
+  'No onion',
+  'No garlic',
+  'Extra butter',
+  'Pack separately',
+];
+
 final class OrderCart {
   const OrderCart({
     this.lines = const [],
     this.service = OrderService.table,
     this.reference = '',
     this.notes = '',
+    this.quickInstructions = const [],
+    this.automaticTakeawayReference = '',
+    this.savedTableReference = '',
+    this.savedTakeawayReference = '',
     this.pendingId,
     this.pendingPayload,
   });
@@ -84,6 +99,10 @@ final class OrderCart {
   final OrderService service;
   final String reference;
   final String notes;
+  final List<String> quickInstructions;
+  final String automaticTakeawayReference;
+  final String savedTableReference;
+  final String savedTakeawayReference;
   final String? pendingId;
   final String? pendingPayload;
 
@@ -92,13 +111,30 @@ final class OrderCart {
   int get quantity => lines.fold(0, (sum, line) => sum + line.quantity);
   String get overallNotes {
     final label = service == OrderService.table ? 'Table' : 'Takeaway';
-    final extra = notes.trim();
-    return '$label: ${reference.trim()}${extra.isEmpty ? '' : '\n$extra'}';
+    final extra = notes
+        .trim()
+        .split('\n')
+        .where((line) => !quickInstructions.contains(line.trim()))
+        .join('\n')
+        .trim();
+    final instructions = [
+      ...quickInstructions,
+      if (extra.isNotEmpty) extra,
+    ].join('\n');
+    return '$label: ${reference.trim()}${instructions.isEmpty ? '' : '\n$instructions'}';
   }
 
   String? get validation {
     if (lines.isEmpty) return 'Select at least one dish.';
     if (lines.length > 50) return 'An order can contain up to 50 dishes.';
+    if (quickInstructions.toSet().length != quickInstructions.length ||
+        quickInstructions.any(
+          (value) => !orderQuickInstructions.contains(value),
+        ) ||
+        quickInstructions.contains('Less spicy') &&
+            quickInstructions.contains('Extra spicy')) {
+      return 'Review the selected preparation instructions.';
+    }
     if (reference.trim().isEmpty || reference.contains(RegExp(r'[\r\n]'))) {
       return 'Enter a table number or a short takeaway reference.';
     }
@@ -135,6 +171,12 @@ final class OrderCart {
     service: service,
     reference: reference,
     notes: notes,
+    quickInstructions: quickInstructions,
+    automaticTakeawayReference: automaticTakeawayReference,
+    savedTableReference: savedTableReference,
+    savedTakeawayReference: savedTakeawayReference,
+    pendingId: pendingId,
+    pendingPayload: pendingPayload,
   );
 
   OrderCart withPending(String? value) => OrderCart(
@@ -142,12 +184,67 @@ final class OrderCart {
     service: service,
     reference: reference,
     notes: notes,
+    quickInstructions: quickInstructions,
+    automaticTakeawayReference: automaticTakeawayReference,
+    savedTableReference: savedTableReference,
+    savedTakeawayReference: savedTakeawayReference,
     pendingId: value,
     pendingPayload: value == null ? null : jsonEncode(_payload(value)),
   );
 
   Map<String, Object?> get payload =>
       jsonDecode(pendingPayload!) as Map<String, Object?>;
+
+  OrderCart withServiceDetails({
+    OrderService? service,
+    String? reference,
+    String? notes,
+    String? toggleInstruction,
+    bool restoreAutomatic = false,
+  }) {
+    // Recovery always keeps the original persisted payload and metadata.
+    if (pendingId != null) return this;
+    var automatic = automaticTakeawayReference;
+    var table = this.service == OrderService.table
+        ? this.reference
+        : savedTableReference;
+    var takeaway = this.service == OrderService.takeaway
+        ? this.reference
+        : savedTakeawayReference;
+    final nextService = service ?? this.service;
+    if (nextService == OrderService.takeaway) {
+      if (automatic.isEmpty) automatic = _newTakeawayReference();
+      if (takeaway.isEmpty || restoreAutomatic) takeaway = automatic;
+    }
+    if (reference != null) {
+      if (nextService == OrderService.table) {
+        table = reference;
+      } else {
+        takeaway = reference;
+      }
+    }
+    final selected = quickInstructions.toSet();
+    if (toggleInstruction != null &&
+        orderQuickInstructions.contains(toggleInstruction)) {
+      if (!selected.remove(toggleInstruction)) {
+        if (toggleInstruction == 'Less spicy') selected.remove('Extra spicy');
+        if (toggleInstruction == 'Extra spicy') selected.remove('Less spicy');
+        selected.add(toggleInstruction);
+      }
+    }
+    return OrderCart(
+      lines: lines,
+      service: nextService,
+      reference: nextService == OrderService.table ? table : takeaway,
+      notes: notes ?? this.notes,
+      quickInstructions: List.unmodifiable(
+        orderQuickInstructions.where(selected.contains),
+      ),
+      automaticTakeawayReference: automatic,
+      savedTableReference: table,
+      savedTakeawayReference: takeaway,
+    );
+  }
 
   String encode() => jsonEncode({
     'lines': [
@@ -157,6 +254,10 @@ final class OrderCart {
     'service': service.name,
     'reference': reference,
     'notes': notes,
+    'quick_instructions': quickInstructions,
+    'automatic_takeaway_reference': automaticTakeawayReference,
+    'saved_table_reference': savedTableReference,
+    'saved_takeaway_reference': savedTakeawayReference,
     'pending_id': pendingId,
     'pending_payload': pendingPayload,
   });
@@ -188,6 +289,13 @@ final class OrderCart {
       service: OrderService.values.byName(data['service'] as String),
       reference: data['reference'] as String,
       notes: data['notes'] as String,
+      quickInstructions: List<String>.unmodifiable(
+        (data['quick_instructions'] as List?)?.cast<String>() ?? const [],
+      ),
+      automaticTakeawayReference:
+          data['automatic_takeaway_reference'] as String? ?? '',
+      savedTableReference: data['saved_table_reference'] as String? ?? '',
+      savedTakeawayReference: data['saved_takeaway_reference'] as String? ?? '',
       pendingId: data['pending_id'] as String?,
       pendingPayload: data['pending_payload'] as String?,
     );
@@ -208,6 +316,7 @@ final orderCartProvider =
 
 class OrderCartController extends AsyncNotifier<OrderCart> {
   CancelToken? _operation;
+  Future<void> _serviceEdits = Future.value();
 
   @override
   Future<OrderCart> build() async {
@@ -234,6 +343,38 @@ class OrderCartController extends AsyncNotifier<OrderCart> {
       }
       await persist(next);
     });
+  }
+
+  Future<void> updateServiceDetails({
+    OrderService? service,
+    String? reference,
+    String? notes,
+    String? toggleInstruction,
+    bool restoreAutomatic = false,
+  }) {
+    final generation = ref.read(productionSessionProvider).generation;
+    final result = _serviceEdits.then((_) async {
+      if (!ref.mounted ||
+          ref.read(productionSessionProvider).generation != generation) {
+        throw const AppFailure(FailureKind.cancelled);
+      }
+      await _run((current, persist, _) async {
+        if (current.pendingId != null) {
+          throw const AppFailure(FailureKind.conflict);
+        }
+        await persist(
+          current.withServiceDetails(
+            service: service,
+            reference: reference,
+            notes: notes,
+            toggleInstruction: toggleInstruction,
+            restoreAutomatic: restoreAutomatic,
+          ),
+        );
+      });
+    });
+    _serviceEdits = result.catchError((Object _) {});
+    return result;
   }
 
   Future<RestaurantOrder> submit() => _run((
@@ -290,6 +431,7 @@ class OrderCartController extends AsyncNotifier<OrderCart> {
       rethrow;
     }
     await persist(const OrderCart());
+    unawaited(ref.read(orderAudioProvider.notifier).placed(order));
     return order;
   });
 
@@ -323,7 +465,11 @@ class OrderCartController extends AsyncNotifier<OrderCart> {
           if (value.lines.isEmpty &&
               value.pendingId == null &&
               value.reference.isEmpty &&
-              value.notes.isEmpty) {
+              value.notes.isEmpty &&
+              value.quickInstructions.isEmpty &&
+              value.automaticTakeawayReference.isEmpty &&
+              value.savedTableReference.isEmpty &&
+              value.savedTakeawayReference.isEmpty) {
             await store.remove(staff);
           } else {
             await store.write(staff, value.encode());
@@ -363,4 +509,9 @@ String _newUuid() {
       .join();
   return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-${hex.substring(12, 16)}-'
       '${hex.substring(16, 20)}-${hex.substring(20)}';
+}
+
+String _newTakeawayReference() {
+  final random = Random.secure();
+  return 'TA-${List.generate(4, (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0')).join().toUpperCase()}';
 }

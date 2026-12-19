@@ -20,6 +20,7 @@ import '../menu/menu_image_widgets.dart';
 import '../menu/menu_images.dart';
 import '../menu/menu_item.dart';
 import 'new_order_screen.dart';
+import 'chef_order_display.dart';
 import 'order_repository.dart';
 import 'order_sync.dart';
 
@@ -113,7 +114,9 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
         .toList();
     return Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 900),
+        constraints: BoxConstraints(
+          maxWidth: widget.role == StaffRole.chef ? 1440 : 900,
+        ),
         child: ListView(
           padding: const EdgeInsets.all(LayoutTokens.medium),
           children: [
@@ -217,17 +220,38 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                       ? 'Load more to continue.'
                       : 'Orders matching this view appear here.',
                 ),
-              for (final order in visible)
-                _OrderCard(
-                  order: order,
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => OrderDetailScreen(initial: order),
-                      ),
+              if (widget.role == StaffRole.chef)
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final scaledWidth =
+                        340 *
+                        MediaQuery.textScalerOf(context).scale(1).clamp(1, 2);
+                    final columns =
+                        ((constraints.maxWidth + 16) / (scaledWidth + 16))
+                            .floor()
+                            .clamp(1, 3);
+                    final width =
+                        (constraints.maxWidth - (columns - 1) * 16) / columns;
+                    return Wrap(
+                      spacing: 16,
+                      runSpacing: 16,
+                      children: [
+                        for (final order in visible)
+                          SizedBox(
+                            width: width,
+                            child: ChefOrderCard(
+                              key: ValueKey(order.id),
+                              order: order,
+                              onTap: () => _openOrder(order),
+                            ),
+                          ),
+                      ],
                     );
                   },
-                ),
+                )
+              else
+                for (final order in visible)
+                  _OrderCard(order: order, onTap: () => _openOrder(order)),
               if (hasMoreActive || hasMoreHistory)
                 OutlinedButton(
                   onPressed: () {
@@ -241,6 +265,14 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
             ],
           ],
         ),
+      ),
+    );
+  }
+
+  void _openOrder(RestaurantOrder order) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => OrderDetailScreen(initial: order),
       ),
     );
   }
@@ -312,6 +344,9 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
   Object? _failure;
   bool _pending = false;
   bool _confirming = false;
+  final _chefItemsScroll = ScrollController();
+  final _chefSummaryScroll = ScrollController();
+  final _chefActionsKey = GlobalKey();
 
   RestaurantOrder? _latest(OrderSyncState? state) {
     final verified = _verified;
@@ -335,6 +370,8 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
   @override
   void dispose() {
     _request?.cancel();
+    _chefItemsScroll.dispose();
+    _chefSummaryScroll.dispose();
     super.dispose();
   }
 
@@ -440,87 +477,110 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
         chef && !offline && repository!.canUpdate && order != null
         ? order.actions(StaffRole.chef)
         : const <OrderStatus>[];
-    return Scaffold(
-      bottomNavigationBar: chefActions.isEmpty
-          ? null
-          : SafeArea(
-              top: false,
-              child: Material(
-                color: Theme.of(context).colorScheme.surfaceContainer,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxHeight: MediaQuery.sizeOf(context).height * 0.48,
-                  ),
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 688),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            if (_pending)
-                              const Padding(
-                                padding: EdgeInsets.only(bottom: 12),
-                                child: KitchenFlowPulse(
-                                  message: 'Updating order',
-                                  compact: true,
-                                ),
-                              ),
-                            for (final action in chefActions) ...[
-                              SwipeConfirm(
-                                key: ValueKey((order!.id, action)),
-                                label: switch (action) {
-                                  OrderStatus.preparing =>
-                                    'Swipe to start preparing',
-                                  OrderStatus.ready => 'Swipe to mark ready',
-                                  _ => 'Swipe to reject order',
-                                },
-                                color: action == OrderStatus.rejected
-                                    ? BrandColors.of(context).error
-                                    : BrandColors.of(context).success,
-                                enabled: !_pending && !_confirming,
-                                showAlternative: false,
-                                onConfirmed: () =>
-                                    action == OrderStatus.rejected
-                                    ? _confirm(action)
-                                    : _refresh(next: action),
-                                onAccessibleConfirm: () => _confirm(action),
-                              ),
-                              if (action != chefActions.last)
-                                const SizedBox(height: 16),
-                            ],
-                            Align(
-                              alignment: AlignmentDirectional.centerEnd,
-                              child: PopupMenuButton<OrderStatus>(
-                                tooltip: 'Confirm without swiping',
-                                enabled: !_pending && !_confirming,
-                                onSelected: _confirm,
-                                itemBuilder: (_) => [
-                                  for (final action in chefActions)
-                                    PopupMenuItem(
-                                      value: action,
-                                      child: Text(_actionLabel(action)),
-                                    ),
-                                ],
-                                child: const Padding(
-                                  padding: EdgeInsets.symmetric(
-                                    vertical: 14,
-                                    horizontal: 8,
-                                  ),
-                                  child: Text('Confirm without swiping'),
-                                ),
+    final split =
+        chef &&
+        ChefDisplayLayout.split(
+          MediaQuery.sizeOf(context),
+          MediaQuery.textScalerOf(context),
+        );
+    final actionArea = chefActions.isEmpty
+        ? null
+        : SafeArea(
+            top: false,
+            child: Material(
+              key: _chefActionsKey,
+              color: Theme.of(context).colorScheme.surfaceContainer,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.sizeOf(context).height * 0.48,
+                ),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 688),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (_pending)
+                            const Padding(
+                              padding: EdgeInsets.only(bottom: 12),
+                              child: KitchenFlowPulse(
+                                message: 'Updating order',
+                                compact: true,
                               ),
                             ),
+                          for (final action in chefActions) ...[
+                            SwipeConfirm(
+                              key: ValueKey((order!.id, action)),
+                              label: switch (action) {
+                                OrderStatus.preparing =>
+                                  'Swipe to start preparing',
+                                OrderStatus.ready => 'Swipe to mark ready',
+                                _ => 'Swipe to reject order',
+                              },
+                              color: action == OrderStatus.rejected
+                                  ? BrandColors.of(context).error
+                                  : BrandColors.of(context).success,
+                              enabled: !_pending && !_confirming,
+                              showAlternative: false,
+                              onConfirmed: () => action == OrderStatus.rejected
+                                  ? _confirm(action)
+                                  : _refresh(next: action),
+                              onAccessibleConfirm: () => _confirm(action),
+                            ),
+                            if (action != chefActions.last)
+                              const SizedBox(height: 16),
                           ],
-                        ),
+                          Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: PopupMenuButton<OrderStatus>(
+                              tooltip: 'Confirm without swiping',
+                              enabled: !_pending && !_confirming,
+                              onSelected: _confirm,
+                              itemBuilder: (_) => [
+                                for (final action in chefActions)
+                                  PopupMenuItem(
+                                    value: action,
+                                    child: Text(_actionLabel(action)),
+                                  ),
+                              ],
+                              child: const Padding(
+                                padding: EdgeInsets.symmetric(
+                                  vertical: 14,
+                                  horizontal: 8,
+                                ),
+                                child: Text('Confirm without swiping'),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
                 ),
               ),
             ),
+          );
+    final summary = order == null
+        ? null
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ChefOrderSummary(
+                order: order,
+                timestamps:
+                    'Placed ${_when(context, order.createdAt)}\nLast updated ${_when(context, order.updatedAt)}',
+              ),
+              if (failure != null) ...[
+                const SizedBox(height: 12),
+                Text(orderMessage(failure)),
+              ],
+            ],
+          );
+    return Scaffold(
+      bottomNavigationBar: split ? null : actionArea,
       appBar: AppBar(
         title: Text('Order #${widget.initial.id}'),
         actions: [
@@ -546,6 +606,54 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                       title: 'Order unavailable',
                       detail: orderMessage(failure),
                       retry: _refresh,
+                    )
+            : chef
+            ? split
+                  ? Row(
+                      key: const ValueKey('chef-split-details'),
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SizedBox(
+                          width: (MediaQuery.sizeOf(context).width * .4).clamp(
+                            320,
+                            460,
+                          ),
+                          child: Column(
+                            children: [
+                              Expanded(
+                                child: SingleChildScrollView(
+                                  controller: _chefSummaryScroll,
+                                  padding: const EdgeInsets.all(16),
+                                  child: summary,
+                                ),
+                              ),
+                              ?actionArea,
+                            ],
+                          ),
+                        ),
+                        VerticalDivider(
+                          width: 1,
+                          color: BrandColors.of(context).border,
+                        ),
+                        Expanded(
+                          child: ChefOrderItems(
+                            order: order,
+                            controller: _chefItemsScroll,
+                            onGallery: chefGallery ? _openGallery : null,
+                          ),
+                        ),
+                      ],
+                    )
+                  : Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 800),
+                        child: ChefOrderItems(
+                          order: order,
+                          controller: _chefItemsScroll,
+                          onGallery: chefGallery ? _openGallery : null,
+                          header: summary,
+                        ),
+                      ),
                     )
             : Center(
                 child: ConstrainedBox(
@@ -577,48 +685,14 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                         Card(
                           child: ListTile(
                             leading: SizedBox.square(
-                              dimension: chef ? 58 : 48,
+                              dimension: 48,
                               child: MenuCover(line.menuId),
                             ),
-                            minVerticalPadding: chef ? 16 : null,
-                            title: chef
-                                ? Text.rich(
-                                    TextSpan(
-                                      children: [
-                                        TextSpan(
-                                          text: '${line.quantity} × ',
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.w800,
-                                          ),
-                                        ),
-                                        TextSpan(text: line.name),
-                                      ],
-                                    ),
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleMedium
-                                        ?.copyWith(fontSize: 18.5),
-                                  )
-                                : Text('${line.quantity} × ${line.name}'),
+                            title: Text('${line.quantity} × ${line.name}'),
                             subtitle: line.notes.isEmpty
                                 ? null
                                 : Text(line.notes),
-                            trailing: chefGallery
-                                ? IconButton(
-                                    tooltip: 'View photos of ${line.name}',
-                                    icon: const Icon(
-                                      Icons.photo_library_outlined,
-                                    ),
-                                    onPressed: () => Navigator.of(context).push(
-                                      MaterialPageRoute<void>(
-                                        builder: (_) => ManageMenuImages(
-                                          menuId: line.menuId,
-                                          name: line.name,
-                                        ),
-                                      ),
-                                    ),
-                                  )
-                                : line.price == null
+                            trailing: line.price == null
                                 ? null
                                 : Text(
                                     formatMenuPrice(
@@ -655,6 +729,14 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                   ),
                 ),
               ),
+      ),
+    );
+  }
+
+  void _openGallery(OrderLine line) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ManageMenuImages(menuId: line.menuId, name: line.name),
       ),
     );
   }

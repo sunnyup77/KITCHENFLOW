@@ -1,5 +1,25 @@
 # Changelog
 
+## Express order checkout — 2026-12-19
+
+- Added inline Table/Takeaway details, configurable account-local table shortcuts, persistent automatic takeaway references and noncontradictory preparation chips with additional instructions. Preserved item editing, images, notes, totals and exact-payload recovery.
+- Verified 209 automated tests and the Android build; installed on the Motorola and checked local selection plus reference persistence through rotation/cold restart without submitting orders. Regenerated the standalone operational testing APK. Owner visual acceptance remains pending.
+
+## Custom voice notifications — 2026-12-18
+
+- Bundled the five supplied MP3s unchanged and replaced generated chimes with received, cancelled, ready, rejected and confirmed-placement voices. Added role-specific Profile previews and playing/stop feedback using the existing account preference.
+- Preserved visual alerts and order deduplication, serialized queued event sounds with previews, and added bounded native completion/error cleanup. All 200 tests and Android build passed; Chef previews were exercised on the Motorola without live order mutations. Personal listening approval remains pending.
+
+## Chef card space optimization — 2026-12-18
+
+- Compacted Kitchen and item cards while retaining the approved large typography and images, adaptive layouts, accessible gallery controls and conditional preparation notes. Corrected item plurals.
+- Verified 187 tests and the Android build, installed the update, checked both themes and orientations on the Motorola, and refreshed the standalone testing APK without live mutations.
+
+## Chef kitchen display refinement — 2026-12-18
+
+- Added Chef-only large item typography, prominent quantities and references, larger gallery thumbnails, readable status and preparation instructions, adaptive split details and multi-column Kitchen cards.
+- Preserved existing actions and synchronization. Verified 183 tests, Android build and read-only Motorola portrait/landscape checks in both themes. NEW/PREPARING physical action review and final owner acceptance remain pending.
+
 ## Operational development checkpoint — 2026-12-17
 
 - Consolidated the 19-operation integration, image upload fix, Cart and order workflows, centralized foreground notifications and synchronization, and final Chef interaction refinements into the authorized local checkpoint.

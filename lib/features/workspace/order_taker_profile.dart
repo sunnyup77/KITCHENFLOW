@@ -8,6 +8,7 @@ import '../../design/prototype_components.dart';
 import '../../design/prototype_theme.dart';
 import '../../design/sliding_segmented_control.dart';
 import '../orders/order_notifications.dart';
+import '../orders/table_selection_settings.dart';
 
 class OrderTakerProfile extends ConsumerStatefulWidget {
   const OrderTakerProfile({
@@ -154,9 +155,19 @@ class _OrderTakerProfileState extends ConsumerState<OrderTakerProfile> {
                       children: [
                         const _AppearanceSection(),
                         const SizedBox(height: gap),
+                        const _ProfileSection(
+                          title: 'Table Selection',
+                          children: [TableSelectionSettings()],
+                        ),
+                        const SizedBox(height: gap),
                         _ProfileSection(
-                          title: 'Notifications',
-                          children: [OrderSoundSwitch(role: widget.role)],
+                          title: 'Notification Sounds',
+                          children: [
+                            OrderSoundSettings(
+                              role: widget.role,
+                              showHeading: false,
+                            ),
+                          ],
                         ),
                         const SizedBox(height: gap),
                         const _AboutSection(),

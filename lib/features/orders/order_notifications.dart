@@ -1,113 +1,19 @@
 import 'dart:async';
 import 'dart:collection';
 
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/session/session_controller.dart';
-import '../../core/session/session_state.dart';
 import '../../core/session/network_link_provider.dart';
 import '../../core/session/connectivity_state.dart';
 import '../../design/prototype_theme.dart';
 import 'order_repository.dart';
 import 'order_sync.dart';
+import 'order_sounds.dart';
 
-final orderSoundStorageProvider = Provider<FlutterSecureStorage>((ref) {
-  return const FlutterSecureStorage(
-    aOptions: AndroidOptions(storageNamespace: 'kitchenflow_order_preferences'),
-  );
-});
-
-final orderSoundPreferenceProvider =
-    AsyncNotifierProvider.autoDispose<OrderSoundPreference, bool>(
-      OrderSoundPreference.new,
-    );
-
-class OrderSoundPreference extends AsyncNotifier<bool> {
-  @override
-  Future<bool> build() async {
-    final session = ref.watch(productionSessionProvider);
-    final key = _soundKey(session);
-    if (key == null) return false;
-    final storage = ref.watch(orderSoundStorageProvider);
-    return await storage.read(key: key) != 'off';
-  }
-
-  Future<bool> setEnabled(bool enabled) async {
-    final session = ref.read(productionSessionProvider);
-    final key = _soundKey(session);
-    final previous = state.asData?.value;
-    if (key == null || previous == null) return false;
-    final storage = ref.read(orderSoundStorageProvider);
-    state = const AsyncLoading();
-    var saved = false;
-    try {
-      await storage.write(key: key, value: enabled ? 'on' : 'off');
-      saved = true;
-      return true;
-    } on PlatformException {
-      return false;
-    } finally {
-      if (ref.mounted &&
-          ref.read(productionSessionProvider).generation ==
-              session.generation) {
-        state = AsyncData(saved ? enabled : previous);
-      }
-    }
-  }
-}
-
-String? _soundKey(SessionState session) {
-  if (!session.isVerified ||
-      session.accountId == null ||
-      session.role == null) {
-    return null;
-  }
-  return 'order-sound-${session.accountId}-${session.role!.wireName}';
-}
-
-class OrderSoundSwitch extends ConsumerWidget {
-  const OrderSoundSwitch({super.key, required this.role});
-
-  final StaffRole role;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final preference = ref.watch(orderSoundPreferenceProvider);
-    return SwitchListTile(
-      title: Text(
-        role == StaffRole.chef ? 'New order sound' : 'Order ready sound',
-      ),
-      subtitle: Text(
-        preference.hasError
-            ? 'The saved preference is unavailable. Visual alerts still appear.'
-            : 'Visual alerts stay on when sound is off.',
-      ),
-      value: preference.value ?? false,
-      onChanged: preference.isLoading
-          ? null
-          : preference.hasError
-          ? (_) => ref.invalidate(orderSoundPreferenceProvider)
-          : (enabled) async {
-              final saved = await ref
-                  .read(orderSoundPreferenceProvider.notifier)
-                  .setEnabled(enabled);
-              if (!saved && context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('The sound preference could not be saved.'),
-                  ),
-                );
-              }
-            },
-    );
-  }
-}
-
-enum OrderAlertTone { newOrder, ready }
+export 'order_sounds.dart';
+export 'order_sound_settings.dart';
 
 OrderAlertTone? orderAlertTone(
   Iterable<OrderNotice> notices, {
@@ -115,29 +21,16 @@ OrderAlertTone? orderAlertTone(
 }) {
   if (!enabled) return null;
   for (final notice in notices) {
-    switch (notice.kind) {
-      case OrderNoticeKind.newOrder:
-        return OrderAlertTone.newOrder;
-      case OrderNoticeKind.ready:
-        return OrderAlertTone.ready;
-      default:
-        break;
-    }
+    final tone = switch (notice.kind) {
+      OrderNoticeKind.newOrder => OrderAlertTone.newOrder,
+      OrderNoticeKind.ready => OrderAlertTone.ready,
+      OrderNoticeKind.cancelled => OrderAlertTone.cancelled,
+      OrderNoticeKind.rejected => OrderAlertTone.rejected,
+      OrderNoticeKind.preparing => null,
+    };
+    if (tone != null) return tone;
   }
   return null;
-}
-
-const _audio = MethodChannel('kitchenflow/order_audio');
-
-Future<void> _orderAudio(String method, [String? tone]) async {
-  if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
-  try {
-    await _audio.invokeMethod<void>(method, tone);
-  } on PlatformException {
-    // A platform audio failure does not affect visual notifications.
-  } on MissingPluginException {
-    // Non-Android test targets may have no audio channel.
-  }
 }
 
 class OrderNotificationLayer extends ConsumerStatefulWidget {
@@ -160,6 +53,7 @@ class _OrderNotificationLayerState
   final _queue = Queue<OrderNotice>();
   final _seen = <(int, int, OrderNoticeKind)>{};
   Timer? _dismissal;
+  OrderAudioController? _audio;
 
   void _showNext() {
     _dismissal?.cancel();
@@ -177,13 +71,14 @@ class _OrderNotificationLayerState
   void _clear() {
     _dismissal?.cancel();
     if (_queue.isNotEmpty) setState(_queue.clear);
-    unawaited(_orderAudio('stop'));
+    unawaited(_audio?.stop());
   }
 
   @override
   void dispose() {
     _dismissal?.cancel();
-    unawaited(_orderAudio('stop'));
+    final audio = _audio;
+    scheduleMicrotask(() => unawaited(audio?.stop()));
     super.dispose();
   }
 
@@ -198,12 +93,16 @@ class _OrderNotificationLayerState
     final start = _queue.isEmpty;
     setState(() => _queue.addAll(notices));
     if (start) _showNext();
-    final tone = orderAlertTone(notices, enabled: soundEnabled);
-    if (tone != null) unawaited(_orderAudio('play', tone.name));
+    _audio?.notify({
+      for (final notice in notices)
+        ?orderAlertTone([notice], enabled: soundEnabled),
+    });
   }
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(orderAudioProvider);
+    _audio = ref.read(orderAudioProvider.notifier);
     final session = ref.watch(productionSessionProvider);
     final sync = ref.watch(orderSyncProvider);
     ref.listen(productionSessionProvider.select((value) => value.generation), (
@@ -218,6 +117,11 @@ class _OrderNotificationLayerState
     });
     if (session.isVerified && sync != null) {
       ref.watch(orderSoundPreferenceProvider);
+      ref.listen(orderSoundPreferenceProvider, (_, next) {
+        if (next.asData?.value == false) {
+          unawaited(_audio?.stop(automaticOnly: true));
+        }
+      });
       ref.listen(orderForegroundProvider, (_, next) {
         if (next.asData?.value == false) _clear();
       });

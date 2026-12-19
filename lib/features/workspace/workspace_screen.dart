@@ -249,7 +249,7 @@ class _WorkspaceContent extends StatelessWidget {
                             'Your workspace access is assigned by FoodSetu.',
                           ),
                           const SizedBox(height: LayoutTokens.small),
-                          OrderSoundSwitch(role: role),
+                          OrderSoundSettings(role: role),
                           const SizedBox(height: LayoutTokens.large),
                           OutlinedButton.icon(
                             onPressed: onSignOut,
