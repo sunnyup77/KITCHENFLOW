@@ -4,6 +4,11 @@
 
 **Current phase** — Phase 03, Design System. Milestones 01 through 03 and Milestone 04 Stages A through D are complete and owner-approved. The owner separately authorized the remaining functional implementation. Production acceptance gates remain open.
 
+## 2026-12-22 Private distribution preparation
+
+- Confirmed a clean local checkpoint with three source commits ahead of the public origin. The owner requested a push and Android phone download instructions, then confirmed that company materials must remain private. No source push or APK release upload is authorized to the current public destination.
+- Prepared README download/install instructions for an authorized private release and excluded APKs from Git. The existing standalone testing APK is 201,239,599 bytes, with SHA-256 `706eb638a549552dc9f72fb202960f64ae96d6fd6f36c3116b8acc538fb4b58a`. No application code or binary was changed. The owner chose to keep everything local for now. Documentation/configuration edits remain uncommitted; no repository visibility change, push or APK upload occurred.
+
 ## 2026-12-19 Express order checkout
 
 - Replaced the service dialog/dropdown with inline Table/Takeaway selection, numbered shortcuts and Other, optional preparation chips and additional instructions. Conflicting spice chips exclude each other. The fixed submission summary adapts to short/keyboard-constrained viewports, and local save failures prevent submission until resolved.
